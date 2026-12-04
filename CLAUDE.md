@@ -18,7 +18,10 @@ Il titolare non programma: ogni modifica la fai tu, senza chiedergli copia-incol
   che registrano in `punch_audit`. Correzioni sempre con motivo; le timbrature si eliminano solo logicamente (`deleted_at`).
 - PIN solo cifrati (bcrypt), mai restituiti salvo alla creazione. Token dispositivi salvati come SHA-256.
 - Errori di PIN restituiti e non sollevati (altrimenti il limite tentativi viene annullato dal rollback).
-- Privacy: solo nome di battesimo, nessun altro dato personale. Posizione solo all'istante della timbratura e solo se attivata.
+- Privacy: solo nome di battesimo, nessun altro dato personale. Posizione solo all'istante della timbratura.
+- Con la posizione attiva nelle impostazioni (scelta del titolare) la timbratura senza coordinate è rifiutata
+  (`posizione_obbligatoria`) sia dall'app sia dal database. Le correzioni dell'amministratore non richiedono posizione.
+- Il dipendente vede solo le proprie timbrature (`employee_history`, per mese).
 
 ## Verifica dopo le modifiche
 - Prima di applicare SQL, provalo in locale (PGlite con pgcrypto, stub di `auth.uid()`/`auth.jwt()` e ruoli anon/authenticated).

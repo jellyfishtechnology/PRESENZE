@@ -120,6 +120,52 @@
   .events li b { font-weight: 650; font-variant-numeric: tabular-nums; }
   .events .empty { background: transparent; padding: 0; color: var(--ink-soft); }
   .foot { text-align: center; margin-top: 22px; }
+  .history-btn { margin-top: 16px; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 0; border-radius: 18px; background: var(--bg-2); color: var(--ink); padding: 16px 18px; font-size: 16px; font-weight: 600; cursor: pointer; text-align: left; }
+  .history-btn svg { width: 20px; height: 20px; flex: none; }
+  .geo-warn { margin-top: 14px; display: flex; gap: 12px; align-items: flex-start; background: var(--gesso); color: #1d2a32; border-radius: 16px; padding: 13px 14px; font-size: 15px; line-height: 1.35; }
+  .geo-warn svg { width: 22px; height: 22px; flex: none; color: var(--corallo); margin-top: 1px; }
+  .geo-warn button { margin-top: 6px; background: none; border: 0; padding: 0; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; color: inherit; cursor: pointer; font-size: 15px; }
+
+  /* Attiva la posizione */
+  .geo-card { background: var(--gesso); color: #1d2a32; border-radius: 26px; padding: 26px 24px; max-width: 400px; width: 100%; max-height: 92vh; overflow: auto; }
+  .geo-card .pin-ico { width: 54px; height: 54px; border-radius: 50%; background: #fde3df; color: var(--corallo); display: grid; place-items: center; margin-bottom: 16px; }
+  .geo-card .pin-ico svg { width: 28px; height: 28px; }
+  .geo-card h2 { margin: 0 0 8px; font-size: 30px; line-height: 1.02; font-weight: 750; font-stretch: 78%; letter-spacing: -.3px; }
+  .geo-card p { margin: 0 0 14px; font-size: 16px; line-height: 1.45; color: #46545c; }
+  .geo-card h3 { margin: 16px 0 6px; font-size: 16px; font-weight: 700; }
+  .geo-card ol { margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.5; color: #2b3a43; }
+  .geo-card .row { display: flex; gap: 10px; margin-top: 22px; }
+  .geo-card .row button { flex: 1; padding: 15px; font-size: 16px; font-weight: 650; border-radius: 999px; border: 1.5px solid #c9cdc8; background: transparent; color: #1d2a32; cursor: pointer; }
+  .geo-card .row button.primary { background: #1d2a32; color: var(--gesso); border-color: #1d2a32; }
+
+  /* Le mie timbrature */
+  .hist { flex: 1; display: flex; flex-direction: column; }
+  .hist-top { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+  .back { border: 0; background: var(--bg-2); color: var(--ink); width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; flex: none; }
+  .back svg { width: 20px; height: 20px; }
+  .hist h1 { margin: 0; font-size: 30px; font-weight: 750; font-stretch: 78%; letter-spacing: -.3px; }
+  .month-nav { display: flex; align-items: center; justify-content: space-between; margin: 22px 0 6px; }
+  .month-nav button { border: 1.5px solid var(--line); background: transparent; color: var(--ink); width: 44px; height: 44px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; }
+  .month-nav button:disabled { opacity: .3; cursor: default; }
+  .month-nav button svg { width: 18px; height: 18px; }
+  .month-nav .m { text-align: center; }
+  .month-nav .m b { display: block; font-size: 22px; font-weight: 700; font-stretch: 85%; }
+  .month-nav .m b::first-letter { text-transform: uppercase; }
+  .month-nav .m span { font-size: 14px; color: var(--ink-soft); }
+  .days { list-style: none; margin: 16px 0 0; padding: 0; }
+  .days > li { border-top: 1px solid var(--line); padding: 14px 0; }
+  .days .dh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .days .dh b { font-size: 17px; font-weight: 650; }
+  .days .dh b::first-letter { text-transform: uppercase; }
+  .days .dh span { font-variant-numeric: tabular-nums; color: var(--ink-soft); font-size: 15px; white-space: nowrap; }
+  .days .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .days .chips span { font-size: 13.5px; padding: 5px 10px; border-radius: 999px; background: var(--bg-2); font-variant-numeric: tabular-nums; }
+  .days .chips span b { font-weight: 650; }
+  .days .chips .corr { box-shadow: inset 0 0 0 1.5px var(--ambra); }
+  .days .warn { margin-top: 8px; font-size: 13.5px; color: var(--ambra); }
+  body.s-in_pausa .days .warn { color: #7a3b00; }
+  .hist .empty { color: var(--ink-soft); padding: 26px 0; text-align: center; }
+  .hist .legend { font-size: 13px; color: var(--ink-soft); margin-top: 14px; }
   .link { background: none; border: 0; color: var(--ink-soft); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 8px; }
 
   /* ---------- Sovrapposizioni ---------- */
@@ -183,7 +229,8 @@
       </button>
       <div class="since" id="since"></div>
       <button class="second hidden" id="second" type="button"></button>
-      <div class="geo-note hidden" id="geoNote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>La posizione viene registrata solo quando timbri</div>
+      <div class="geo-warn hidden" id="geoWarn" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><path d="M4 4l16 16"/></svg><div>La posizione è disattivata: senza posizione non puoi timbrare.<br><button type="button" id="geoHow">Come attivarla</button></div></div>
+      <div class="geo-note hidden" id="geoNote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Per timbrare serve la posizione: viene letta solo in quell'istante</div>
     </div>
 
     <div class="day">
@@ -192,7 +239,22 @@
       <div class="ticks" id="ticks"></div>
       <ul class="events" id="events"></ul>
     </div>
+    <button class="history-btn" id="histBtn" type="button"><span>Le mie timbrature</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
     <div class="foot"><button class="link" id="logoutBtn" type="button">Non sei tu? Scollega questo telefono</button></div>
+  </section>
+
+  <section id="histView" class="hist hidden">
+    <div class="hist-top">
+      <button class="back" id="histBack" type="button" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1>Le mie timbrature</h1>
+    </div>
+    <div class="month-nav">
+      <button type="button" id="mPrev" aria-label="Mese precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="m"><b id="mName"></b><span id="mTot"></span></div>
+      <button type="button" id="mNext" aria-label="Mese successivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <ul class="days" id="days"></ul>
+    <p class="legend">Le timbrature con il bordo giallo sono state corrette dall'ufficio.</p>
   </section>
 </div>
 
@@ -216,6 +278,7 @@
     troppi_tentativi: 'Troppi tentativi sbagliati. Riprova tra 15 minuti.',
     timbratura_non_valida: 'Questa timbratura non è possibile adesso: ho aggiornato la schermata.',
     dispositivo_non_valido: 'Questo telefono è stato scollegato. Inserisci di nuovo il PIN.',
+    posizione_obbligatoria: 'Senza posizione non puoi timbrare. Attivala e riprova.',
     rete: 'Nessuna connessione. La timbratura NON è stata registrata: controlla internet e riprova.',
   };
   const fTime = new Intl.DateTimeFormat('it-IT', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
@@ -246,7 +309,7 @@
     document.body.className = 's-' + s;
     $('themeColor').setAttribute('content', COLORS[s]);
   }
-  function show(view) { $('pinView').classList.toggle('hidden', view !== 'pin'); $('mainView').classList.toggle('hidden', view !== 'main'); }
+  function show(view) { for (const [id, v] of [['pinView', 'pin'], ['mainView', 'main'], ['histView', 'hist']]) $(id).classList.toggle('hidden', view !== v); }
   function banner(t) { $('banner').textContent = t || ''; $('banner').classList.toggle('hidden', !t); }
   function overlay(kind, html) {
     const o = $('overlay');
@@ -361,7 +424,8 @@
     } else sec.classList.add('hidden');
     $('geoNote').classList.toggle('hidden', !s.geolocation_enabled);
     drawDay();
-    show('main');
+    checkGeoPermission();
+    if ($('histView').classList.contains('hidden')) show('main');
   }
   async function refresh() {
     if (!token) return goPin();
@@ -406,26 +470,113 @@
     }, reduced ? 1800 : 2300);
   }
 
+  // ---------- Posizione obbligatoria ----------
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  function geoHelp(reason) {
+    const ios = `<h3>Su iPhone</h3><ol><li>Apri <b>Impostazioni</b> → <b>Privacy e sicurezza</b> → <b>Localizzazione</b> e attivala.</li><li>Nella stessa pagina tocca <b>Siti web di Safari</b> e scegli <b>Mentre usi l'app</b>.</li><li>Torna qui e tocca <b>Riprova</b>.</li></ol>`;
+    const android = `<h3>Su Android</h3><ol><li>Scorri dall'alto dello schermo e attiva <b>Posizione</b>.</li><li>Se il permesso è bloccato: apri Chrome, tocca ⋮ → <b>Impostazioni</b> → <b>Impostazioni sito</b> → <b>Posizione</b> e consenti questo sito.</li><li>Torna qui e tocca <b>Riprova</b>.</li></ol>`;
+    const steps = isIOS ? ios : isAndroid ? android : ios + android;
+    const title = reason === 'negata' ? 'Consenti la posizione' : 'Attiva la posizione';
+    const lead = reason === 'negata'
+      ? 'Il telefono ha bloccato la posizione per questa app. Per timbrare devi consentirla: viene letta solo nell\'istante della timbratura.'
+      : 'Non riesco a leggere la tua posizione. Per timbrare deve essere attiva: viene letta solo nell\'istante della timbratura.';
+    return new Promise((resolve) => {
+      const o = overlay('ask', `<div class="geo-card" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+        <div class="pin-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
+        <h2 id="gTitle">${title}</h2><p>${lead}</p>${steps}
+        <div class="row"><button type="button" id="gClose">Chiudi</button><button type="button" class="primary" id="gRetry">Riprova</button></div></div>`);
+      o.querySelector('#gClose').onclick = () => { overlay(null); resolve(false); };
+      o.querySelector('#gRetry').onclick = () => { overlay(null); resolve(true); };
+      o.querySelector('#gRetry').focus();
+    });
+  }
+  async function checkGeoPermission() {
+    let denied = false;
+    try { if (navigator.permissions) denied = (await navigator.permissions.query({ name: 'geolocation' })).state === 'denied'; } catch (e) {}
+    $('geoWarn').classList.toggle('hidden', !(status && status.geolocation_enabled && denied));
+  }
+  $('geoHow').addEventListener('click', () => geoHelp('negata'));
+
   async function punch(kind, originEl) {
     if (busy || !status) return;
     busy = true;
     try {
       let pos = { status: 'disattivata' };
-      if (status.geolocation_enabled) { overlay('busy', spinner('Rilevo la posizione…')); pos = await getPosition(); }
+      if (status.geolocation_enabled) {
+        // senza posizione non si timbra: si chiede di attivarla e si può riprovare
+        for (;;) {
+          overlay('busy', spinner('Rilevo la posizione…'));
+          pos = await getPosition();
+          if (pos.status === 'ok') break;
+          overlay(null);
+          if (!(await geoHelp(pos.status))) { checkGeoPermission(); return; }
+        }
+      }
       overlay('busy', spinner('Registro…'));
       status = await rpc('employee_punch', { p_token: token, p_kind: kind, p_lat: pos.lat ?? null, p_lng: pos.lng ?? null, p_accuracy: pos.acc ?? null, p_location_status: pos.status });
       overlay(null);
+      $('geoWarn').classList.add('hidden');
       const last = (status.today || []).slice(-1)[0];
       const at = fTime.format(last ? new Date(last.at) : new Date());
-      const posLine = status.geolocation_enabled && pos.status !== 'ok' ? '<br>Posizione non rilevata' : '';
       banner('');
-      celebrate(kind, at, posLine, originEl);
+      celebrate(kind, at, '', originEl);
     } catch (e) {
       overlay(null);
       if (e.message === 'dispositivo_non_valido') goPin(ERRORS.dispositivo_non_valido);
+      else if (e.message === 'posizione_obbligatoria') { await refresh(); geoHelp('non_disponibile'); }
       else { banner(errText(e)); if (e.message === 'timbratura_non_valida') refresh(); }
     } finally { busy = false; }
   }
+
+  // ---------- Le mie timbrature ----------
+  const fMonth = new Intl.DateTimeFormat('it-IT', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+  const fDayLong = new Intl.DateTimeFormat('it-IT', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' });
+  const fKey = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+  const curMonth = () => fKey.format(new Date()).slice(0, 7);
+  const shiftMonth = (ym, d) => { let [y, m] = ym.split('-').map(Number); m += d; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } return `${y}-${String(m).padStart(2, '0')}`; };
+  let histMonth = curMonth(), firstMonth = null;
+  function dayStats(list, isToday) {
+    let work = 0, ws = null, open = false;
+    for (const p of list) {
+      const t = new Date(p.at).getTime();
+      if (p.kind === 'entrata' || p.kind === 'fine_pausa') ws = t;
+      else if ((p.kind === 'inizio_pausa' || p.kind === 'uscita') && ws != null) { work += t - ws; ws = null; }
+    }
+    if (ws != null) { open = true; if (isToday && status && status.state === 'in_servizio') work += Date.now() - ws; }
+    const lastKind = list.length ? list[list.length - 1].kind : null;
+    return { min: work / 60000, missingExit: !isToday && lastKind && lastKind !== 'uscita', open };
+  }
+  async function loadHistory() {
+    $('days').innerHTML = '<li class="empty">Carico…</li>';
+    $('mName').textContent = fMonth.format(new Date(histMonth + '-15T12:00:00Z'));
+    $('mTot').textContent = '';
+    try {
+      const r = await rpc('employee_history', { p_token: token, p_month: histMonth });
+      firstMonth = r.first_day ? r.first_day.slice(0, 7) : curMonth();
+      $('mPrev').disabled = histMonth <= firstMonth;
+      $('mNext').disabled = histMonth >= curMonth();
+      const byDay = {};
+      for (const p of r.punches) (byDay[fKey.format(new Date(p.at))] ||= []).push(p);
+      const keys = Object.keys(byDay).sort().reverse();
+      const todayKey = fKey.format(new Date());
+      let tot = 0;
+      $('days').innerHTML = keys.length ? keys.map(k => {
+        const list = byDay[k]; const st = dayStats(list, k === todayKey); tot += st.min;
+        return `<li><div class="dh"><b>${fDayLong.format(new Date(list[0].at))}</b><span>${hm(st.min)}</span></div>
+          <div class="chips">${list.map(p => `<span class="${p.corrected ? 'corr' : ''}">${LABEL[p.kind]} <b>${fTime.format(new Date(p.at))}</b></span>`).join('')}</div>
+          ${st.missingExit ? '<div class="warn">Manca l\'uscita: avvisa l\'ufficio per correggerla.</div>' : ''}</li>`;
+      }).join('') : '<li class="empty">Nessuna timbratura in questo mese.</li>';
+      $('mTot').textContent = keys.length ? `${hm(tot)} in ${keys.length} ${keys.length === 1 ? 'giorno' : 'giorni'}` : '';
+    } catch (e) {
+      if (e.message === 'dispositivo_non_valido') return goPin(ERRORS.dispositivo_non_valido);
+      $('days').innerHTML = `<li class="empty">${errText(e)}</li>`;
+    }
+  }
+  $('histBtn').addEventListener('click', () => { histMonth = curMonth(); show('hist'); scrollTo(0, 0); loadHistory(); });
+  $('histBack').addEventListener('click', () => { show('main'); scrollTo(0, 0); });
+  $('mPrev').addEventListener('click', () => { histMonth = shiftMonth(histMonth, -1); loadHistory(); });
+  $('mNext').addEventListener('click', () => { histMonth = shiftMonth(histMonth, 1); loadHistory(); });
 
   // Pressione lunga sul pulsante grande, con anello che si riempie
   (() => {

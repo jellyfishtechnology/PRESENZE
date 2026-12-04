@@ -553,3 +553,73 @@ revoke all on function public.admin_create_backup_token() from public, anon, aut
 revoke all on function public.admin_backup_configured() from public, anon, authenticated;
 grant execute on function public.admin_create_backup_token() to authenticated;
 grant execute on function public.admin_backup_configured() to authenticated;
+
+-- =====================================================================
+
+create or replace function public.employee_punch(
+  p_token text, p_kind text,
+  p_lat double precision default null, p_lng double precision default null,
+  p_accuracy double precision default null, p_location_status text default null)
+returns json language plpgsql volatile security definer
+set search_path = public
+as $$
+declare
+  a record;
+  v_state text;
+  v_geo boolean;
+  v_status text;
+  v_lat double precision; v_lng double precision; v_acc double precision;
+begin
+  select * into a from public._device_auth(p_token);
+  perform pg_advisory_xact_lock(hashtext(a.employee_id::text));
+  v_state := public._employee_state(a.employee_id);
+  if not (
+       (v_state = 'fuori'       and p_kind = 'entrata')
+    or (v_state = 'in_servizio' and p_kind in ('inizio_pausa', 'uscita'))
+    or (v_state = 'in_pausa'    and p_kind = 'fine_pausa')
+  ) then
+    raise exception 'timbratura_non_valida';
+  end if;
+  select geolocation_enabled into v_geo from public.settings where id = 1;
+  if not v_geo then
+    v_status := 'disattivata';
+  elsif p_lat is not null and p_lng is not null
+        and p_lat between -90 and 90 and p_lng between -180 and 180 then
+    v_status := 'ok'; v_lat := p_lat; v_lng := p_lng;
+    v_acc := case when p_accuracy >= 0 then least(p_accuracy, 1000000) end;
+  else
+    -- con la posizione attiva nelle impostazioni, senza coordinate non si timbra
+    raise exception 'posizione_obbligatoria';
+  end if;
+  insert into public.punches (employee_id, kind, lat, lng, accuracy_m, location_status, device_id, source)
+  values (a.employee_id, p_kind, v_lat, v_lng, v_acc, v_status, a.device_id, 'app');
+  return public.employee_status(p_token);
+end $$;
+
+-- Timbrature del dipendente per un mese (formato AAAA-MM), ora italiana.
+create or replace function public.employee_history(p_token text, p_month text)
+returns json language plpgsql volatile security definer
+set search_path = public
+as $$
+declare a record; v_start timestamptz; v_end timestamptz; v_first date;
+begin
+  select * into a from public._device_auth(p_token);
+  if p_month is null or p_month !~ '^[0-9]{4}-(0[1-9]|1[0-2])$' then raise exception 'mese_non_valido'; end if;
+  v_start := (p_month || '-01')::date::timestamp at time zone 'Europe/Rome';
+  v_end := ((p_month || '-01')::date + interval '1 month')::timestamp at time zone 'Europe/Rome';
+  select (min(punched_at) at time zone 'Europe/Rome')::date into v_first
+  from public.punches where employee_id = a.employee_id and deleted_at is null;
+  return json_build_object(
+    'month', p_month,
+    'first_day', v_first,
+    'punches', coalesce((
+      select json_agg(json_build_object('kind', kind, 'at', punched_at, 'corrected', source = 'admin') order by punched_at, id)
+      from public.punches
+      where employee_id = a.employee_id and deleted_at is null
+        and punched_at >= v_start and punched_at < v_end
+    ), '[]'::json)
+  );
+end $$;
+
+revoke all on function public.employee_history(text, text) from public, anon, authenticated;
+grant execute on function public.employee_history(text, text) to anon, authenticated;
