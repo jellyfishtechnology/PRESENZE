@@ -7,61 +7,78 @@
 <meta name="theme-color" content="#1f3a5f">
 <link rel="icon" href="icon-192.png">
 <title>Presenze · Amministrazione</title>
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face {
+    font-family: "Bricolage"; src: url("fonts/bricolage.woff2") format("woff2-variations"), url("fonts/bricolage.woff2") format("woff2");
+    font-weight: 200 800; font-stretch: 75% 100%; font-display: swap;
+  }
+  /* Stessi colori di stato dell'app dipendenti: ardesia, verde bosco, ambra.
+     Il pannello è calmo; l'unico elemento forte è la tabella di marcia di oggi. */
   :root {
-    --blu: #1f3a5f; --blu-chiaro: #e8eef6; --verde: #1e7d4f; --verde-chiaro: #e3f3ea;
-    --arancio: #b8640b; --arancio-chiaro: #fbeedd; --rosso: #b3261e; --rosso-chiaro: #fbe5e3;
-    --testo: #1b1f24; --grigio: #5f6b7a; --bordo: #d9dee5; --sfondo: #f4f5f7;
+    --ardesia: #1d2a32; --ardesia-2: #2b3b45; --bosco: #0d5c46; --menta: #8fe3c0; --menta-scura: #1f8a66;
+    --ambra: #f0a43a; --ambra-scura: #9a5a00; --corallo: #e0533f;
+    --carta: #eceff0; --foglio: #ffffff; --testo: #1d2a32; --grigio: #5d6b73; --bordo: #d6dcdf; --riga: #e7ebed;
+    --ease: cubic-bezier(.2,.8,.2,1);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--sfondo); color: var(--testo); font-size: 15px; }
+  body { margin: 0; font-family: "Bricolage", ui-sans-serif, system-ui, sans-serif; font-optical-sizing: auto; background: var(--carta); color: var(--testo); font-size: 15px; -webkit-font-smoothing: antialiased; }
   .hidden { display: none !important; }
-  a { color: var(--blu); }
-  button, input, select { font: inherit; }
-  .btn { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--bordo); background: #fff; cursor: pointer; font-weight: 600; color: var(--testo); }
-  .btn:hover { background: #f8f9fb; }
-  .btn.primary { background: var(--blu); color: #fff; border-color: var(--blu); }
-  .btn.danger { background: var(--rosso); color: #fff; border-color: var(--rosso); }
-  .btn.small { padding: 5px 10px; font-size: 13px; border-radius: 8px; }
-  .btn:disabled { opacity: .55; cursor: default; }
+  a { color: var(--bosco); text-underline-offset: 2px; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--ambra); outline-offset: 2px; }
+  .btn { padding: 9px 16px; border-radius: 999px; border: 1.5px solid var(--bordo); background: var(--foglio); cursor: pointer; font-weight: 600; color: var(--testo); transition: background-color .15s, border-color .15s; }
+  .btn:hover { border-color: #b9c2c7; }
+  .btn.primary { background: var(--ardesia); color: #fff; border-color: var(--ardesia); }
+  .btn.primary:hover { background: var(--ardesia-2); }
+  .btn.danger { background: var(--corallo); color: #fff; border-color: var(--corallo); }
+  .btn.small { padding: 5px 12px; font-size: 13.5px; }
+  .btn:disabled { opacity: .5; cursor: default; }
   input[type=text], input[type=email], input[type=password], input[type=date], input[type=time], input[type=month], select {
-    padding: 9px 11px; border: 1px solid var(--bordo); border-radius: 10px; background: #fff; min-width: 0;
+    padding: 9px 12px; border: 1.5px solid var(--bordo); border-radius: 12px; background: var(--foglio); min-width: 0;
   }
-  label.f { display: block; font-size: 13px; color: var(--grigio); margin: 12px 0 5px; font-weight: 600; }
+  input:focus, select:focus { border-color: var(--ardesia); outline: none; }
+  label.f { display: block; font-size: 14px; color: var(--grigio); margin: 14px 0 6px; font-weight: 600; }
   label.f + input, label.f + select { width: 100%; }
 
-  /* Login */
-  .login { max-width: 380px; margin: 9vh auto; background: #fff; border: 1px solid var(--bordo); border-radius: 16px; padding: 28px; }
-  .login h1 { margin: 0 0 4px; font-size: 22px; color: var(--blu); }
+  /* Accesso */
+  #loginView, #pwView { min-height: 100vh; background: var(--ardesia); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .login { width: 100%; max-width: 400px; background: var(--foglio); border-radius: 26px; padding: 32px 30px; }
+  .login .mark { width: 44px; height: 44px; border-radius: 50%; background: var(--ardesia); color: #fff; display: grid; place-items: center; margin-bottom: 18px; }
+  .login .mark svg { width: 24px; height: 24px; }
+  .login h1 { margin: 0 0 6px; font-size: 34px; line-height: 1; font-weight: 750; font-stretch: 78%; letter-spacing: -.4px; }
   .login p { margin: 0 0 8px; color: var(--grigio); }
-  .login .btn.primary { width: 100%; margin-top: 18px; padding: 12px; }
-  .err { color: var(--rosso); font-size: 14px; min-height: 20px; margin-top: 10px; }
-  .ok-msg { color: var(--verde); font-size: 14px; margin-top: 10px; }
-  .linkbtn { background: none; border: 0; color: var(--grigio); text-decoration: underline; cursor: pointer; padding: 0; margin-top: 14px; font-size: 14px; }
+  .login .btn.primary { width: 100%; margin-top: 22px; padding: 13px; font-size: 16px; }
+  .err { color: var(--corallo); font-size: 14px; min-height: 20px; margin-top: 10px; }
+  .ok-msg { color: var(--bosco); font-size: 14px; margin-top: 10px; }
+  .linkbtn { background: none; border: 0; color: var(--grigio); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0; margin-top: 12px; font-size: 14px; }
 
-  /* Layout */
-  header.top { background: var(--blu); color: #fff; }
-  header.top .in { max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-  header.top .brand { font-weight: 700; font-size: 17px; }
-  header.top .me { margin-left: auto; font-size: 14px; opacity: .9; }
-  header.top .btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
-  nav.tabs { background: #fff; border-bottom: 1px solid var(--bordo); }
-  nav.tabs .in { max-width: 1180px; margin: 0 auto; padding: 0 12px; display: flex; gap: 2px; overflow-x: auto; }
-  nav.tabs button { background: none; border: 0; padding: 14px 14px 12px; cursor: pointer; font-weight: 600; color: var(--grigio); border-bottom: 3px solid transparent; white-space: nowrap; }
-  nav.tabs button.on { color: var(--blu); border-bottom-color: var(--blu); }
-  main { max-width: 1180px; margin: 0 auto; padding: 22px 20px 60px; }
-  h2 { margin: 0 0 14px; font-size: 20px; }
+  /* Struttura: barra scura in alto con schede a pillola */
+  header.top { background: var(--ardesia); color: #fff; }
+  header.top .in { max-width: 1200px; margin: 0 auto; padding: 14px 24px 0; }
+  header.top .row1 { display: flex; align-items: center; gap: 14px; }
+  header.top .brand { font-weight: 750; font-stretch: 80%; font-size: 21px; display: flex; align-items: center; gap: 9px; }
+  header.top .brand svg { width: 22px; height: 22px; }
+  header.top .me { margin-left: auto; font-size: 14px; opacity: .75; }
+  header.top .btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.3); }
+  nav.tabs { display: flex; gap: 4px; overflow-x: auto; padding: 14px 0 0; scrollbar-width: none; }
+  nav.tabs button { background: none; border: 0; padding: 10px 16px 12px; cursor: pointer; font-weight: 600; color: rgba(255,255,255,.66); white-space: nowrap; border-radius: 14px 14px 0 0; font-size: 15px; }
+  nav.tabs button:hover { color: #fff; }
+  nav.tabs button.on { background: var(--carta); color: var(--testo); }
+  main { max-width: 1200px; margin: 0 auto; padding: 26px 24px 70px; }
+  h2 { margin: 0 0 16px; font-size: 26px; font-weight: 750; font-stretch: 80%; letter-spacing: -.3px; }
   .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
   .bar .grow { flex: 1; }
-  .panel { background: #fff; border: 1px solid var(--bordo); border-radius: 14px; overflow: hidden; }
-  .panel.pad { padding: 18px 20px; }
+  .panel { background: var(--foglio); border-radius: 20px; overflow: hidden; }
+  .panel.pad { padding: 20px 22px; }
   .muted { color: var(--grigio); }
-  .note { font-size: 13px; color: var(--grigio); }
+  .note { font-size: 13.5px; color: var(--grigio); line-height: 1.45; }
 
   table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #eef0f3; vertical-align: middle; }
-  th { font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--grigio); background: #fafbfc; font-weight: 700; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--riga); vertical-align: middle; }
+  th { font-size: 13px; color: var(--grigio); font-weight: 600; background: var(--foglio); }
   tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: #f7f9f9; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   td .acts { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; }
   td .note { white-space: nowrap; }
@@ -69,43 +86,65 @@
   tr.deleted td { color: #9aa3ae; text-decoration: line-through; }
   tr.deleted td.keep { text-decoration: none; }
 
-  .pill { white-space: nowrap; display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
-  .pill.in_servizio, .pill.entrata, .pill.fine_pausa, .pill.on { background: var(--verde-chiaro); color: var(--verde); }
-  .pill.in_pausa, .pill.inizio_pausa { background: var(--arancio-chiaro); color: var(--arancio); }
-  .pill.fuori, .pill.off { background: #eceff3; color: var(--grigio); }
-  .pill.uscita { background: var(--rosso-chiaro); color: var(--rosso); }
-  .pill.warn { background: var(--arancio-chiaro); color: var(--arancio); }
+  .pill { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 650; }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pill.in_servizio, .pill.entrata, .pill.fine_pausa, .pill.on { background: #dff3ea; color: var(--bosco); }
+  .pill.in_pausa, .pill.inizio_pausa, .pill.warn { background: #fdeccf; color: var(--ambra-scura); }
+  .pill.fuori, .pill.off { background: #e9edef; color: var(--grigio); }
+  .pill.uscita { background: #fbe1dc; color: #a33322; }
 
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 18px; }
-  .stat { background: #fff; border: 1px solid var(--bordo); border-radius: 14px; padding: 16px 18px; }
-  .stat .n { font-size: 30px; font-weight: 700; }
-  .stat .l { color: var(--grigio); font-size: 14px; }
-  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
-  .person { background: #fff; border: 1px solid var(--bordo); border-radius: 12px; padding: 12px 14px; }
-  .person .nm { font-weight: 700; margin-bottom: 6px; }
-  .person .sub { font-size: 13px; color: var(--grigio); margin-top: 6px; }
+  /* Oggi: frase di sintesi e tabella di marcia della giornata */
+  .summary { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.08; font-weight: 700; font-stretch: 76%; letter-spacing: -.6px; margin: 4px 0 8px; max-width: 34ch; }
+  .summary .n-s { color: var(--bosco); } .summary .n-p { color: var(--ambra-scura); } .summary .n-f { color: var(--grigio); }
+  .sub-sum { display: flex; gap: 12px; align-items: center; margin-bottom: 22px; flex-wrap: wrap; }
+  .board { background: var(--foglio); border-radius: 22px; padding: 8px 0 6px; }
+  .board .scale, .board .lane { display: grid; grid-template-columns: minmax(130px, 200px) 1fr 150px; align-items: center; gap: 16px; padding: 0 22px; }
+  .board .scale { color: var(--grigio); font-size: 12.5px; height: 34px; font-variant-numeric: tabular-nums; }
+  .board .hours { position: relative; height: 100%; }
+  .board .hours span { position: absolute; top: 50%; transform: translate(-50%, -50%); }
+  .board .lane { min-height: 58px; border-top: 1px solid var(--riga); }
+  .board .who b { display: block; font-weight: 650; font-size: 16px; }
+  .board .who small { color: var(--grigio); font-size: 13px; }
+  .track { position: relative; height: 16px; border-radius: 8px; background: repeating-linear-gradient(90deg, #eef1f2 0 calc(100%/16 - 1px), #e2e7e9 calc(100%/16 - 1px) calc(100%/16)); }
+  .track .seg { position: absolute; top: 0; bottom: 0; border-radius: 8px; }
+  .track .w { background: var(--bosco); }
+  .track .w.live { background: linear-gradient(90deg, var(--bosco), var(--menta-scura)); }
+  .track .b { background: repeating-linear-gradient(-45deg, var(--ambra) 0 3px, #fbe2b5 3px 7px); }
+  .track .now { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--corallo); border-radius: 1px; }
+  .track .dot-loc { position: absolute; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; border: 2px solid var(--ardesia); }
+  .lane .tot { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
+  .lane .tot small { white-space: nowrap; display: block; font-weight: 400; color: var(--grigio); font-size: 12.5px; }
+  .legend { display: flex; gap: 18px; font-size: 13px; color: var(--grigio); margin-top: 12px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 18px; height: 9px; border-radius: 5px; margin-right: 6px; vertical-align: middle; }
 
-  .toggle { display: flex; align-items: center; gap: 14px; }
-  .switch { position: relative; width: 52px; height: 30px; flex: none; }
+  .toggle { display: flex; align-items: center; gap: 16px; }
+  .switch { position: relative; width: 54px; height: 32px; flex: none; }
   .switch input { opacity: 0; width: 0; height: 0; }
-  .switch span { position: absolute; inset: 0; background: #c9d0d9; border-radius: 999px; cursor: pointer; transition: .2s; }
-  .switch span::before { content: ""; position: absolute; width: 24px; height: 24px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
-  .switch input:checked + span { background: var(--verde); }
+  .switch span { position: absolute; inset: 0; background: #c3ccd1; border-radius: 999px; cursor: pointer; transition: .2s; }
+  .switch span::before { content: ""; position: absolute; width: 26px; height: 26px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s var(--ease); }
+  .switch input:checked + span { background: var(--bosco); }
   .switch input:checked + span::before { transform: translateX(22px); }
+  .switch input:focus-visible + span { outline: 3px solid var(--ambra); outline-offset: 2px; }
 
   /* Finestre */
-  .modal-bg { position: fixed; inset: 0; background: rgba(27,31,36,.45); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 50; }
-  .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 460px; max-height: 92vh; overflow: auto; padding: 22px; }
-  .modal h3 { margin: 0 0 6px; font-size: 19px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(20,30,36,.5); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 50; animation: fade .15s; }
+  .modal { background: var(--foglio); border-radius: 24px; width: 100%; max-width: 470px; max-height: 92vh; overflow: auto; padding: 26px; animation: rise .22s var(--ease); }
+  @keyframes fade { from { opacity: 0; } } @keyframes rise { from { transform: translateY(12px); opacity: 0; } }
+  .modal h3 { margin: 0 0 8px; font-size: 24px; line-height: 1.1; font-weight: 750; font-stretch: 80%; }
   .modal .row { display: flex; gap: 10px; }
   .modal .row > div { flex: 1; }
   .modal .foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
-  .pinbox { font-size: 40px; font-weight: 800; letter-spacing: 8px; text-align: center; background: var(--blu-chiaro); color: var(--blu); border-radius: 14px; padding: 16px; margin: 14px 0; font-variant-numeric: tabular-nums; }
-  .copy-area { width: 100%; min-height: 120px; padding: 10px; border: 1px solid var(--bordo); border-radius: 10px; font: inherit; font-size: 14px; resize: vertical; }
-  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #1b1f24; color: #fff; padding: 11px 18px; border-radius: 10px; z-index: 60; font-size: 14px; max-width: 90vw; }
-  .toast.bad { background: var(--rosso); }
-  .empty { padding: 26px; text-align: center; color: var(--grigio); }
-  @media (max-width: 640px) { th, td { padding: 9px 8px; } main { padding: 16px 12px 50px; } }
+  .pinbox { font-size: 54px; font-weight: 750; font-stretch: 78%; letter-spacing: 10px; text-align: center; background: var(--ardesia); color: #fff; border-radius: 18px; padding: 18px; margin: 16px 0; font-variant-numeric: tabular-nums; }
+  .copy-area { width: 100%; min-height: 120px; padding: 12px; border: 1.5px solid var(--bordo); border-radius: 14px; font-size: 14px; resize: vertical; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ardesia); color: #fff; padding: 12px 20px; border-radius: 999px; z-index: 60; font-size: 14.5px; max-width: 90vw; animation: rise .2s var(--ease); }
+  .toast.bad { background: var(--corallo); }
+  .empty { padding: 30px; text-align: center; color: var(--grigio); }
+  @media (max-width: 720px) {
+    th, td { padding: 9px 10px; } main { padding: 18px 14px 60px; } header.top .in { padding: 12px 14px 0; }
+    .board .scale, .board .lane { grid-template-columns: 96px 1fr; padding: 0 14px; gap: 10px; }
+    .lane .tot, .scale .sp { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 </style>
 </head>
 <body>
@@ -113,6 +152,7 @@
 <!-- Accesso -->
 <section id="loginView" class="hidden">
   <form class="login" id="loginForm">
+    <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
     <h1>Amministrazione</h1>
     <p>Accesso riservato agli amministratori.</p>
     <label class="f" for="email">Email</label>
@@ -142,29 +182,27 @@
 <!-- Pannello -->
 <section id="appView" class="hidden">
   <header class="top"><div class="in">
-    <div class="brand" id="brand">Presenze</div>
-    <div class="me" id="me"></div>
-    <button class="btn small" id="logoutBtn">Esci</button>
+    <div class="row1">
+      <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="brand">Presenze</span></div>
+      <div class="me" id="me"></div>
+      <button class="btn small" id="logoutBtn">Esci</button>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="oggi" class="on">Oggi</button>
+      <button data-tab="timbrature">Timbrature</button>
+      <button data-tab="dipendenti">Dipendenti</button>
+      <button data-tab="report">Report mensile</button>
+      <button data-tab="storico">Storico modifiche</button>
+      <button data-tab="impostazioni">Impostazioni</button>
+    </nav>
   </div></header>
-  <nav class="tabs"><div class="in" id="tabs">
-    <button data-tab="oggi" class="on">Oggi</button>
-    <button data-tab="timbrature">Timbrature</button>
-    <button data-tab="dipendenti">Dipendenti</button>
-    <button data-tab="report">Report mensile</button>
-    <button data-tab="storico">Storico modifiche</button>
-    <button data-tab="impostazioni">Impostazioni</button>
-  </div></nav>
   <main>
     <!-- Oggi -->
     <div data-pane="oggi">
-      <div class="bar"><h2 class="grow" style="margin:0">Chi è in servizio adesso</h2>
-        <span class="note" id="oggiAgg"></span><button class="btn small" id="oggiRefresh">Aggiorna</button></div>
-      <div class="cards">
-        <div class="stat"><div class="n" id="nServizio">–</div><div class="l">In servizio</div></div>
-        <div class="stat"><div class="n" id="nPausa">–</div><div class="l">In pausa</div></div>
-        <div class="stat"><div class="n" id="nFuori">–</div><div class="l">Non in servizio</div></div>
-      </div>
-      <div class="people" id="people"></div>
+      <div class="summary" id="summary">…</div>
+      <div class="sub-sum"><span class="note" id="oggiAgg"></span><button class="btn small" id="oggiRefresh">Aggiorna</button></div>
+      <div class="board" id="board"></div>
+      <div class="legend"><span><i style="background:var(--bosco)"></i>Lavoro</span><span><i style="background:repeating-linear-gradient(-45deg,var(--ambra) 0 3px,#fbe2b5 3px 7px)"></i>Pausa</span><span><i style="background:var(--corallo);width:3px"></i>Adesso</span></div>
     </div>
 
     <!-- Timbrature -->
@@ -268,7 +306,7 @@ const ERR = {
   'Invalid login credentials': 'Email o password non corretti.',
 };
 const errMsg = (e) => { const m = (e && (e.message || e.error_description)) || String(e); return ERR[m] || m; };
-$('brand').textContent = (CFG.azienda || 'Presenze') + ' · Amministrazione';
+$('brand').textContent = CFG.azienda || 'Presenze';
 
 // ---------- Fuso orario italiano ----------
 const fTime = new Intl.DateTimeFormat('it-IT', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
@@ -409,21 +447,60 @@ function stateFrom(last) {
   if (!last || last.kind === 'uscita' || Date.now() - new Date(last.punched_at).getTime() > H16) return 'fuori';
   return last.kind === 'inizio_pausa' ? 'in_pausa' : 'in_servizio';
 }
+const romeMin = (d) => { const p = romeParts(d); return p.hh * 60 + p.mm; };
+function daySegments(list, state) {
+  const segs = []; let ws = null, bs = null;
+  for (const p of list) {
+    const t = new Date(p.punched_at).getTime();
+    if (p.kind === 'entrata') ws = t;
+    else if (p.kind === 'inizio_pausa') { if (ws != null) segs.push({ k: 'w', a: ws, b: t }); ws = null; bs = t; }
+    else if (p.kind === 'fine_pausa') { if (bs != null) segs.push({ k: 'b', a: bs, b: t }); bs = null; ws = t; }
+    else if (p.kind === 'uscita') { if (ws != null) segs.push({ k: 'w', a: ws, b: t }); ws = null; }
+  }
+  if (state === 'in_servizio' && ws != null) segs.push({ k: 'w', a: ws, b: Date.now(), live: true });
+  if (state === 'in_pausa' && bs != null) segs.push({ k: 'b', a: bs, b: Date.now(), live: true });
+  return segs;
+}
 async function loadOggi() {
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   const rows = await fetchAll(() => sb.from('punches').select('*').is('deleted_at', null).gte('punched_at', since).order('punched_at'));
-  const last = {}; for (const r of rows) last[r.employee_id] = r;
-  const list = employees.filter(e => e.active).map(e => ({ e, p: last[e.id], s: stateFrom(last[e.id]) }));
+  const today = romeKey(new Date());
+  const last = {}, todays = {};
+  for (const r of rows) {
+    last[r.employee_id] = r;
+    if (romeKey(new Date(r.punched_at)) === today) (todays[r.employee_id] ||= []).push(r);
+  }
+  const list = employees.filter(e => e.active).map(e => ({ e, p: last[e.id], s: stateFrom(last[e.id]), t: todays[e.id] || [] }));
   const order = { in_servizio: 0, in_pausa: 1, fuori: 2 };
   list.sort((a, b) => order[a.s] - order[b.s] || a.e.name.localeCompare(b.e.name));
-  $('nServizio').textContent = list.filter(x => x.s === 'in_servizio').length;
-  $('nPausa').textContent = list.filter(x => x.s === 'in_pausa').length;
-  $('nFuori').textContent = list.filter(x => x.s === 'fuori').length;
-  $('people').innerHTML = list.length ? list.map(({ e, p, s }) => `
-    <div class="person"><div class="nm">${esc(e.name)}</div><span class="pill ${s}">${STATE[s]}</span>
-      <div class="sub">${p ? `${KIND[p.kind]} alle ${fTime.format(new Date(p.punched_at))} ${p.location_status === 'ok' ? '· ' + mapLink(p) : ''}` : 'Nessuna timbratura nelle ultime 24 ore'}</div></div>`).join('')
-    : '<div class="empty">Nessun dipendente. Aggiungili dalla scheda "Dipendenti".</div>';
-  $('oggiAgg').textContent = 'Aggiornato alle ' + fTime.format(new Date());
+  const nS = list.filter(x => x.s === 'in_servizio').length, nP = list.filter(x => x.s === 'in_pausa').length, nF = list.length - nS - nP;
+  const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  $('summary').innerHTML = !list.length ? 'Aggiungi i dipendenti per vedere qui la giornata.'
+    : `<span class="n-s">${pl(nS, 'persona in servizio', 'persone in servizio')}</span>, <span class="n-p">${nP} in pausa</span>, <span class="n-f">${nF} fuori</span>.`;
+  // scala oraria: 6-22, allargata se serve
+  let from = 6 * 60, to = 22 * 60;
+  const all = list.map(x => ({ ...x, segs: daySegments(x.t, x.s) }));
+  for (const x of all) for (const g of x.segs) { from = Math.min(from, Math.floor(romeMin(new Date(g.a)) / 60) * 60); to = Math.max(to, Math.ceil(romeMin(new Date(g.b)) / 60) * 60); }
+  const pos = (t) => ((romeMin(new Date(t)) - from) / (to - from)) * 100;
+  const nowP = pos(Date.now());
+  const hours = []; for (let h = from / 60; h <= to / 60; h += 2) hours.push(h);
+  const scale = `<div class="scale"><span></span><div class="hours">${hours.map(h => `<span style="left:${((h * 60 - from) / (to - from)) * 100}%">${h}</span>`).join('')}</div><span class="sp"></span></div>`;
+  $('board').innerHTML = !all.length ? '<div class="empty">Nessun dipendente attivo. Aggiungili dalla scheda "Dipendenti".</div>'
+    : scale + all.map(({ e, p, s, segs, t }) => {
+      const work = segs.filter(g => g.k === 'w').reduce((n, g) => n + (g.b - g.a) / 60000, 0);
+      const locs = t.filter(x => x.location_status === 'ok');
+      const subline = p && t.length ? `${KIND[p.kind]} alle ${fTime.format(new Date(p.punched_at))}` : 'Nessuna timbratura oggi';
+      return `<div class="lane">
+        <div class="who"><b>${esc(e.name)}</b><small><span class="pill ${s}">${STATE[s]}</span></small></div>
+        <div class="track" title="${esc(subline)}">
+          ${segs.map(g => `<div class="seg ${g.k}${g.live ? ' live' : ''}" style="left:${pos(g.a)}%;width:${Math.max(pos(g.b) - pos(g.a), 0.6)}%"></div>`).join('')}
+          ${locs.map(x => `<a class="dot-loc" style="left:${pos(new Date(x.punched_at))}%" href="https://www.google.com/maps?q=${x.lat},${x.lng}" target="_blank" rel="noopener" title="${KIND[x.kind]} ${fTime.format(new Date(x.punched_at))}: apri la posizione"></a>`).join('')}
+          ${nowP >= 0 && nowP <= 100 ? `<div class="now" style="left:${nowP}%"></div>` : ''}
+        </div>
+        <div class="tot">${t.length ? hm(work) : '–'}<small>${t.length ? subline : ''}</small></div>
+      </div>`;
+    }).join('');
+  $('oggiAgg').textContent = 'Aggiornato alle ' + fTime.format(new Date()) + '. I puntini sulla barra aprono la posizione della timbratura.';
 }
 $('oggiRefresh').addEventListener('click', () => loadOggi().catch(e => toast(errMsg(e), true)));
 setInterval(() => { if (currentTab === 'oggi' && !$('appView').classList.contains('hidden') && !document.hidden) loadOggi().catch(() => {}); }, 60000);
@@ -446,7 +523,7 @@ async function loadTimbrature() {
   $('tBody').innerHTML = tRows.length ? tRows.map(p => {
     const d = new Date(p.punched_at); const del = !!p.deleted_at;
     return `<tr class="${del ? 'deleted' : ''}">
-      <td>${fDay.format(d)} ${fDate.format(d)}</td><td><strong>${fTime.format(d)}</strong></td>
+      <td style="white-space:nowrap">${fDay.format(d)} ${fDate.format(d)}</td><td><strong>${fTime.format(d)}</strong></td>
       <td>${esc(empById[p.employee_id]?.name || '?')}</td>
       <td class="keep"><span class="pill ${p.kind}">${KIND[p.kind]}</span></td>
       <td class="keep">${mapLink(p)}</td>
