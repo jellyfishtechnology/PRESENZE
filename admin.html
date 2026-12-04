@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="icon" href="icon-192.png">
+<title>Presenze · Amministrazione</title>
+<style>
+  :root {
+    --blu: #1f3a5f; --blu-chiaro: #e8eef6; --verde: #1e7d4f; --verde-chiaro: #e3f3ea;
+    --arancio: #b8640b; --arancio-chiaro: #fbeedd; --rosso: #b3261e; --rosso-chiaro: #fbe5e3;
+    --testo: #1b1f24; --grigio: #5f6b7a; --bordo: #d9dee5; --sfondo: #f4f5f7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--sfondo); color: var(--testo); font-size: 15px; }
+  .hidden { display: none !important; }
+  a { color: var(--blu); }
+  button, input, select { font: inherit; }
+  .btn { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--bordo); background: #fff; cursor: pointer; font-weight: 600; color: var(--testo); }
+  .btn:hover { background: #f8f9fb; }
+  .btn.primary { background: var(--blu); color: #fff; border-color: var(--blu); }
+  .btn.danger { background: var(--rosso); color: #fff; border-color: var(--rosso); }
+  .btn.small { padding: 5px 10px; font-size: 13px; border-radius: 8px; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  input[type=text], input[type=email], input[type=password], input[type=date], input[type=time], input[type=month], select {
+    padding: 9px 11px; border: 1px solid var(--bordo); border-radius: 10px; background: #fff; min-width: 0;
+  }
+  label.f { display: block; font-size: 13px; color: var(--grigio); margin: 12px 0 5px; font-weight: 600; }
+  label.f + input, label.f + select { width: 100%; }
+
+  /* Login */
+  .login { max-width: 380px; margin: 9vh auto; background: #fff; border: 1px solid var(--bordo); border-radius: 16px; padding: 28px; }
+  .login h1 { margin: 0 0 4px; font-size: 22px; color: var(--blu); }
+  .login p { margin: 0 0 8px; color: var(--grigio); }
+  .login .btn.primary { width: 100%; margin-top: 18px; padding: 12px; }
+  .err { color: var(--rosso); font-size: 14px; min-height: 20px; margin-top: 10px; }
+  .ok-msg { color: var(--verde); font-size: 14px; margin-top: 10px; }
+  .linkbtn { background: none; border: 0; color: var(--grigio); text-decoration: underline; cursor: pointer; padding: 0; margin-top: 14px; font-size: 14px; }
+
+  /* Layout */
+  header.top { background: var(--blu); color: #fff; }
+  header.top .in { max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header.top .brand { font-weight: 700; font-size: 17px; }
+  header.top .me { margin-left: auto; font-size: 14px; opacity: .9; }
+  header.top .btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+  nav.tabs { background: #fff; border-bottom: 1px solid var(--bordo); }
+  nav.tabs .in { max-width: 1180px; margin: 0 auto; padding: 0 12px; display: flex; gap: 2px; overflow-x: auto; }
+  nav.tabs button { background: none; border: 0; padding: 14px 14px 12px; cursor: pointer; font-weight: 600; color: var(--grigio); border-bottom: 3px solid transparent; white-space: nowrap; }
+  nav.tabs button.on { color: var(--blu); border-bottom-color: var(--blu); }
+  main { max-width: 1180px; margin: 0 auto; padding: 22px 20px 60px; }
+  h2 { margin: 0 0 14px; font-size: 20px; }
+  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .bar .grow { flex: 1; }
+  .panel { background: #fff; border: 1px solid var(--bordo); border-radius: 14px; overflow: hidden; }
+  .panel.pad { padding: 18px 20px; }
+  .muted { color: var(--grigio); }
+  .note { font-size: 13px; color: var(--grigio); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #eef0f3; vertical-align: middle; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--grigio); background: #fafbfc; font-weight: 700; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td .acts { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; }
+  td .note { white-space: nowrap; }
+  .table-wrap { overflow-x: auto; }
+  tr.deleted td { color: #9aa3ae; text-decoration: line-through; }
+  tr.deleted td.keep { text-decoration: none; }
+
+  .pill { white-space: nowrap; display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .pill.in_servizio, .pill.entrata, .pill.fine_pausa, .pill.on { background: var(--verde-chiaro); color: var(--verde); }
+  .pill.in_pausa, .pill.inizio_pausa { background: var(--arancio-chiaro); color: var(--arancio); }
+  .pill.fuori, .pill.off { background: #eceff3; color: var(--grigio); }
+  .pill.uscita { background: var(--rosso-chiaro); color: var(--rosso); }
+  .pill.warn { background: var(--arancio-chiaro); color: var(--arancio); }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .stat { background: #fff; border: 1px solid var(--bordo); border-radius: 14px; padding: 16px 18px; }
+  .stat .n { font-size: 30px; font-weight: 700; }
+  .stat .l { color: var(--grigio); font-size: 14px; }
+  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .person { background: #fff; border: 1px solid var(--bordo); border-radius: 12px; padding: 12px 14px; }
+  .person .nm { font-weight: 700; margin-bottom: 6px; }
+  .person .sub { font-size: 13px; color: var(--grigio); margin-top: 6px; }
+
+  .toggle { display: flex; align-items: center; gap: 14px; }
+  .switch { position: relative; width: 52px; height: 30px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; background: #c9d0d9; border-radius: 999px; cursor: pointer; transition: .2s; }
+  .switch span::before { content: ""; position: absolute; width: 24px; height: 24px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+  .switch input:checked + span { background: var(--verde); }
+  .switch input:checked + span::before { transform: translateX(22px); }
+
+  /* Finestre */
+  .modal-bg { position: fixed; inset: 0; background: rgba(27,31,36,.45); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 50; }
+  .modal { background: #fff; border-radius: 16px; width: 100%; max-width: 460px; max-height: 92vh; overflow: auto; padding: 22px; }
+  .modal h3 { margin: 0 0 6px; font-size: 19px; }
+  .modal .row { display: flex; gap: 10px; }
+  .modal .row > div { flex: 1; }
+  .modal .foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+  .pinbox { font-size: 40px; font-weight: 800; letter-spacing: 8px; text-align: center; background: var(--blu-chiaro); color: var(--blu); border-radius: 14px; padding: 16px; margin: 14px 0; font-variant-numeric: tabular-nums; }
+  .copy-area { width: 100%; min-height: 120px; padding: 10px; border: 1px solid var(--bordo); border-radius: 10px; font: inherit; font-size: 14px; resize: vertical; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #1b1f24; color: #fff; padding: 11px 18px; border-radius: 10px; z-index: 60; font-size: 14px; max-width: 90vw; }
+  .toast.bad { background: var(--rosso); }
+  .empty { padding: 26px; text-align: center; color: var(--grigio); }
+  @media (max-width: 640px) { th, td { padding: 9px 8px; } main { padding: 16px 12px 50px; } }
+</style>
+</head>
+<body>
+
+<!-- Accesso -->
+<section id="loginView" class="hidden">
+  <form class="login" id="loginForm">
+    <h1>Amministrazione</h1>
+    <p>Accesso riservato agli amministratori.</p>
+    <label class="f" for="email">Email</label>
+    <input type="email" id="email" autocomplete="username" required>
+    <label class="f" for="password">Password</label>
+    <input type="password" id="password" autocomplete="current-password" required>
+    <button class="btn primary" type="submit">Entra</button>
+    <div class="err" id="loginErr"></div>
+    <button type="button" class="linkbtn" id="forgotBtn">Password dimenticata?</button>
+  </form>
+</section>
+
+<!-- Nuova password (invito o recupero) -->
+<section id="pwView" class="hidden">
+  <form class="login" id="pwForm">
+    <h1>Scegli la password</h1>
+    <p>Almeno 10 caratteri. Usala solo per questo pannello.</p>
+    <label class="f" for="pw1">Nuova password</label>
+    <input type="password" id="pw1" autocomplete="new-password" minlength="10" required>
+    <label class="f" for="pw2">Ripeti la password</label>
+    <input type="password" id="pw2" autocomplete="new-password" minlength="10" required>
+    <button class="btn primary" type="submit">Salva password</button>
+    <div class="err" id="pwErr"></div>
+  </form>
+</section>
+
+<!-- Pannello -->
+<section id="appView" class="hidden">
+  <header class="top"><div class="in">
+    <div class="brand" id="brand">Presenze</div>
+    <div class="me" id="me"></div>
+    <button class="btn small" id="logoutBtn">Esci</button>
+  </div></header>
+  <nav class="tabs"><div class="in" id="tabs">
+    <button data-tab="oggi" class="on">Oggi</button>
+    <button data-tab="timbrature">Timbrature</button>
+    <button data-tab="dipendenti">Dipendenti</button>
+    <button data-tab="report">Report mensile</button>
+    <button data-tab="storico">Storico modifiche</button>
+    <button data-tab="impostazioni">Impostazioni</button>
+  </div></nav>
+  <main>
+    <!-- Oggi -->
+    <div data-pane="oggi">
+      <div class="bar"><h2 class="grow" style="margin:0">Chi è in servizio adesso</h2>
+        <span class="note" id="oggiAgg"></span><button class="btn small" id="oggiRefresh">Aggiorna</button></div>
+      <div class="cards">
+        <div class="stat"><div class="n" id="nServizio">–</div><div class="l">In servizio</div></div>
+        <div class="stat"><div class="n" id="nPausa">–</div><div class="l">In pausa</div></div>
+        <div class="stat"><div class="n" id="nFuori">–</div><div class="l">Non in servizio</div></div>
+      </div>
+      <div class="people" id="people"></div>
+    </div>
+
+    <!-- Timbrature -->
+    <div data-pane="timbrature" class="hidden">
+      <div class="bar">
+        <input type="month" id="tMese">
+        <select id="tDip"></select>
+        <label class="note"><input type="checkbox" id="tElim"> mostra eliminate</label>
+        <span class="grow"></span>
+        <button class="btn primary" id="tAdd">+ Aggiungi timbratura</button>
+      </div>
+      <div class="panel"><div class="table-wrap"><table>
+        <thead><tr><th>Data</th><th>Ora</th><th>Dipendente</th><th>Tipo</th><th>Posizione</th><th>Origine / nota</th><th></th></tr></thead>
+        <tbody id="tBody"></tbody>
+      </table></div></div>
+      <p class="note">Le correzioni richiedono sempre un motivo e restano nello storico modifiche. Le timbrature eliminate non vengono cancellate davvero: restano visibili con "mostra eliminate".</p>
+    </div>
+
+    <!-- Dipendenti -->
+    <div data-pane="dipendenti" class="hidden">
+      <div class="bar">
+        <h2 class="grow" style="margin:0">Dipendenti</h2>
+        <button class="btn primary" id="dAdd">+ Nuovo dipendente</button>
+      </div>
+      <div class="panel"><div class="table-wrap"><table>
+        <thead><tr><th>Nome</th><th>Stato</th><th class="num">Telefoni collegati</th><th></th></tr></thead>
+        <tbody id="dBody"></tbody>
+      </table></div></div>
+      <p class="note">Solo il nome, niente cognomi o altri dati personali. Se due persone hanno lo stesso nome, distinguile così: "Marco B." oppure "Marco 2".</p>
+    </div>
+
+    <!-- Report -->
+    <div data-pane="report" class="hidden">
+      <div class="bar">
+        <h2 style="margin:0">Report mensile</h2>
+        <span class="grow"></span>
+        <input type="month" id="rMese">
+        <button class="btn primary" id="rDown">Scarica Excel</button>
+      </div>
+      <div class="panel"><div class="table-wrap"><table>
+        <thead><tr><th>Dipendente</th><th class="num">Giorni lavorati</th><th class="num">Ore lavorate</th><th class="num">Pause</th><th class="num">Giorni da controllare</th></tr></thead>
+        <tbody id="rBody"></tbody>
+      </table></div></div>
+      <p class="note">Il file Excel contiene tre fogli: riepilogo per dipendente, dettaglio giorno per giorno (con le anomalie, es. uscita dimenticata) e l'elenco di tutte le timbrature con la posizione. Ore calcolate sul fuso orario italiano.</p>
+    </div>
+
+    <!-- Storico -->
+    <div data-pane="storico" class="hidden">
+      <h2>Storico modifiche</h2>
+      <div class="panel"><div class="table-wrap"><table>
+        <thead><tr><th>Quando</th><th>Amministratore</th><th>Cosa</th><th>Dettagli</th></tr></thead>
+        <tbody id="sBody"></tbody>
+      </table></div></div>
+      <p class="note">Ultime 300 modifiche. L'elenco completo è sempre incluso nei backup.</p>
+    </div>
+
+    <!-- Impostazioni -->
+    <div data-pane="impostazioni" class="hidden">
+      <h2>Impostazioni</h2>
+      <div class="panel pad" style="margin-bottom:16px">
+        <div class="toggle">
+          <label class="switch"><input type="checkbox" id="geoSwitch"><span></span></label>
+          <div><strong>Registra la posizione alla timbratura</strong>
+            <div class="note">La posizione viene letta solo nell'istante in cui il dipendente timbra, mai durante il giorno. Prima di attivarla consegna ai dipendenti l'informativa privacy e verifica con il consulente del lavoro gli adempimenti richiesti.</div></div>
+        </div>
+      </div>
+      <div class="panel pad" style="margin-bottom:16px">
+        <strong>Indirizzo dell'app per i dipendenti</strong>
+        <div class="bar" style="margin:10px 0 0"><input type="text" id="appUrl" readonly style="flex:1;min-width:240px"><button class="btn" id="copyUrl">Copia</button></div>
+        <p class="note">Il dipendente lo apre sul telefono, inserisce il PIN una volta e poi aggiunge l'app alla schermata Home (iPhone: Condividi → "Aggiungi alla schermata Home"; Android: menu ⋮ → "Aggiungi a schermata Home").</p>
+      </div>
+      <div class="panel pad">
+        <strong>Backup automatici</strong> <span id="bkState"></span>
+        <p class="note">Ogni lunedì e giovedì notte una copia completa dei dati (senza PIN) viene salvata nell'archivio privato GitHub "presenze-backup". Per funzionare serve un codice segreto, da creare qui una sola volta e salvare su GitHub.</p>
+        <button class="btn" id="bkBtn">Crea codice per i backup</button>
+      </div>
+    </div>
+  </main>
+</section>
+
+<div id="modalRoot"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const CFG = window.PRESENZE_CONFIG;
+const TZ = 'Europe/Rome';
+const sb = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, detectSessionInUrl: true } });
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KIND = { entrata: 'Entrata', inizio_pausa: 'Inizio pausa', fine_pausa: 'Fine pausa', uscita: 'Uscita' };
+const STATE = { in_servizio: 'In servizio', in_pausa: 'In pausa', fuori: 'Non in servizio' };
+const ERR = {
+  non_autorizzato: 'Non hai i permessi da amministratore.',
+  motivo_obbligatorio: 'Scrivi il motivo della correzione.',
+  nome_mancante: 'Scrivi il nome.',
+  timbratura_non_trovata: 'Timbratura non trovata (forse è già stata eliminata).',
+  dipendente_non_trovato: 'Dipendente non trovato.',
+  'Invalid login credentials': 'Email o password non corretti.',
+};
+const errMsg = (e) => { const m = (e && (e.message || e.error_description)) || String(e); return ERR[m] || m; };
+$('brand').textContent = (CFG.azienda || 'Presenze') + ' · Amministrazione';
+
+// ---------- Fuso orario italiano ----------
+const fTime = new Intl.DateTimeFormat('it-IT', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
+const fDate = new Intl.DateTimeFormat('it-IT', { timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric' });
+const fDay = new Intl.DateTimeFormat('it-IT', { timeZone: TZ, weekday: 'short' });
+const fDT = new Intl.DateTimeFormat('it-IT', { timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const fParts = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+function romeParts(d) {
+  const o = {}; for (const p of fParts.formatToParts(d)) o[p.type] = p.value;
+  return { y: +o.year, m: +o.month, d: +o.day, hh: +o.hour, mm: +o.minute, ss: +o.second };
+}
+const romeKey = (d) => { const p = romeParts(d); return `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`; };
+const romeHM = (d) => { const p = romeParts(d); return `${String(p.hh).padStart(2, '0')}:${String(p.mm).padStart(2, '0')}`; };
+function romeToDate(y, m, d, hh = 0, mm = 0) {
+  const guess = Date.UTC(y, m - 1, d, hh, mm);
+  const off = (t) => { const p = romeParts(new Date(t)); return Date.UTC(p.y, p.m - 1, p.d, p.hh, p.mm, p.ss) - t; };
+  let t = guess - off(guess); t = guess - off(t);
+  return new Date(t);
+}
+function monthRange(ym) {
+  const [y, m] = ym.split('-').map(Number);
+  return { start: romeToDate(y, m, 1), end: m === 12 ? romeToDate(y + 1, 1, 1) : romeToDate(y, m + 1, 1) };
+}
+const thisMonth = () => { const p = romeParts(new Date()); return `${p.y}-${String(p.m).padStart(2, '0')}`; };
+const hm = (min) => { min = Math.round(min); return `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`; };
+const H16 = 16 * 3600 * 1000;
+
+// ---------- Utilità interfaccia ----------
+function toast(msg, bad) {
+  const t = document.createElement('div'); t.className = 'toast' + (bad ? ' bad' : ''); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), bad ? 5000 : 2600);
+}
+function modal(html) {
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal">${html}</div>`;
+  $('modalRoot').appendChild(bg);
+  const close = () => bg.remove();
+  bg.addEventListener('click', (e) => { if (e.target === bg) close(); });
+  bg.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', close));
+  return { el: bg, close, q: (s) => bg.querySelector(s) };
+}
+async function rpc(fn, args) {
+  const { data, error } = await sb.rpc(fn, args);
+  if (error) throw error;
+  return data;
+}
+// Legge tutte le righe superando il limite di 1000 per richiesta
+async function fetchAll(build) {
+  const out = []; const size = 1000;
+  for (let from = 0; ; from += size) {
+    const { data, error } = await build().range(from, from + size - 1);
+    if (error) throw error;
+    out.push(...data);
+    if (data.length < size) break;
+  }
+  return out;
+}
+function mapLink(p) {
+  if (p.location_status === 'ok' && p.lat != null)
+    return `<a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener">📍 mappa</a>${p.accuracy_m != null ? ` <span class="note">±${Math.round(p.accuracy_m)} m</span>` : ''}`;
+  return { negata: '<span class="pill warn">permesso negato</span>', non_disponibile: '<span class="pill warn">non rilevata</span>', disattivata: '<span class="note">—</span>' }[p.location_status] || '';
+}
+
+// ---------- Accesso ----------
+let employees = [];
+let empById = {};
+let currentTab = 'oggi';
+
+function showView(v) { for (const id of ['loginView', 'pwView', 'appView']) $(id).classList.toggle('hidden', id !== v); }
+
+const hash = location.hash || '';
+let needPassword = /type=(invite|recovery)/.test(hash);
+
+sb.auth.onAuthStateChange((event) => { if (event === 'PASSWORD_RECOVERY') { needPassword = true; showView('pwView'); } });
+
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return showView('loginView');
+  if (needPassword) return showView('pwView');
+  const ok = await rpc('is_admin').catch(() => false);
+  if (!ok) {
+    await sb.auth.signOut();
+    $('loginErr').textContent = 'Questo account non è abilitato come amministratore.';
+    return showView('loginView');
+  }
+  $('me').textContent = session.user.email;
+  showView('appView');
+  await loadEmployees();
+  openTab(currentTab);
+}
+
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('loginErr').textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+  if (error) { $('loginErr').textContent = errMsg(error); return; }
+  boot();
+});
+$('forgotBtn').addEventListener('click', async () => {
+  const email = $('email').value.trim();
+  if (!email) { $('loginErr').textContent = 'Scrivi prima la tua email qui sopra.'; return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  $('loginErr').textContent = '';
+  if (error) { $('loginErr').textContent = errMsg(error); return; }
+  const m = document.createElement('div'); m.className = 'ok-msg';
+  m.textContent = 'Se l\'indirizzo è registrato, riceverai un\'email con il link per scegliere una nuova password.';
+  $('loginErr').after(m);
+});
+$('pwForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('pwErr').textContent = '';
+  if ($('pw1').value !== $('pw2').value) { $('pwErr').textContent = 'Le due password non coincidono.'; return; }
+  const { error } = await sb.auth.updateUser({ password: $('pw1').value });
+  if (error) { $('pwErr').textContent = errMsg(error); return; }
+  needPassword = false; history.replaceState(null, '', location.pathname);
+  toast('Password salvata.'); boot();
+});
+$('logoutBtn').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+
+// ---------- Schede ----------
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) openTab(b.dataset.tab); });
+function openTab(t) {
+  currentTab = t;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('[data-pane]').forEach(p => p.classList.toggle('hidden', p.dataset.pane !== t));
+  ({ oggi: loadOggi, timbrature: loadTimbrature, dipendenti: loadDipendenti, report: loadReport, storico: loadStorico, impostazioni: loadImpostazioni })[t]()
+    .catch(e => toast(errMsg(e), true));
+}
+
+async function loadEmployees() {
+  const { data, error } = await sb.from('employees').select('id,name,active,created_at').order('name');
+  if (error) throw error;
+  employees = data; empById = Object.fromEntries(data.map(e => [e.id, e]));
+  const opts = '<option value="">Tutti i dipendenti</option>' + data.map(e => `<option value="${e.id}">${esc(e.name)}${e.active ? '' : ' (disattivato)'}</option>`).join('');
+  $('tDip').innerHTML = opts;
+}
+
+// ---------- Oggi ----------
+function stateFrom(last) {
+  if (!last || last.kind === 'uscita' || Date.now() - new Date(last.punched_at).getTime() > H16) return 'fuori';
+  return last.kind === 'inizio_pausa' ? 'in_pausa' : 'in_servizio';
+}
+async function loadOggi() {
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const rows = await fetchAll(() => sb.from('punches').select('*').is('deleted_at', null).gte('punched_at', since).order('punched_at'));
+  const last = {}; for (const r of rows) last[r.employee_id] = r;
+  const list = employees.filter(e => e.active).map(e => ({ e, p: last[e.id], s: stateFrom(last[e.id]) }));
+  const order = { in_servizio: 0, in_pausa: 1, fuori: 2 };
+  list.sort((a, b) => order[a.s] - order[b.s] || a.e.name.localeCompare(b.e.name));
+  $('nServizio').textContent = list.filter(x => x.s === 'in_servizio').length;
+  $('nPausa').textContent = list.filter(x => x.s === 'in_pausa').length;
+  $('nFuori').textContent = list.filter(x => x.s === 'fuori').length;
+  $('people').innerHTML = list.length ? list.map(({ e, p, s }) => `
+    <div class="person"><div class="nm">${esc(e.name)}</div><span class="pill ${s}">${STATE[s]}</span>
+      <div class="sub">${p ? `${KIND[p.kind]} alle ${fTime.format(new Date(p.punched_at))} ${p.location_status === 'ok' ? '· ' + mapLink(p) : ''}` : 'Nessuna timbratura nelle ultime 24 ore'}</div></div>`).join('')
+    : '<div class="empty">Nessun dipendente. Aggiungili dalla scheda "Dipendenti".</div>';
+  $('oggiAgg').textContent = 'Aggiornato alle ' + fTime.format(new Date());
+}
+$('oggiRefresh').addEventListener('click', () => loadOggi().catch(e => toast(errMsg(e), true)));
+setInterval(() => { if (currentTab === 'oggi' && !$('appView').classList.contains('hidden') && !document.hidden) loadOggi().catch(() => {}); }, 60000);
+
+// ---------- Timbrature ----------
+$('tMese').value = thisMonth();
+['tMese', 'tDip', 'tElim'].forEach(id => $(id).addEventListener('change', () => loadTimbrature().catch(e => toast(errMsg(e), true))));
+let tRows = [];
+async function loadTimbrature() {
+  if (!$('tMese').value) $('tMese').value = thisMonth();
+  const { start, end } = monthRange($('tMese').value);
+  const emp = $('tDip').value; const showDel = $('tElim').checked;
+  tRows = await fetchAll(() => {
+    let q = sb.from('punches').select('*').gte('punched_at', start.toISOString()).lt('punched_at', end.toISOString())
+      .order('punched_at', { ascending: false }).order('id', { ascending: false });
+    if (emp) q = q.eq('employee_id', emp);
+    if (!showDel) q = q.is('deleted_at', null);
+    return q;
+  });
+  $('tBody').innerHTML = tRows.length ? tRows.map(p => {
+    const d = new Date(p.punched_at); const del = !!p.deleted_at;
+    return `<tr class="${del ? 'deleted' : ''}">
+      <td>${fDay.format(d)} ${fDate.format(d)}</td><td><strong>${fTime.format(d)}</strong></td>
+      <td>${esc(empById[p.employee_id]?.name || '?')}</td>
+      <td class="keep"><span class="pill ${p.kind}">${KIND[p.kind]}</span></td>
+      <td class="keep">${mapLink(p)}</td>
+      <td>${p.source === 'admin' ? '<span class="pill warn">correzione</span> ' : '<span class="note">app</span> '}${p.note ? esc(p.note) : ''}</td>
+      <td class="keep">${del ? '<span class="note">eliminata</span>' : `<div class="acts"><button class="btn small" data-edit="${p.id}">Modifica</button><button class="btn small" data-del="${p.id}">Elimina</button></div>`}</td></tr>`;
+  }).join('') : '<tr><td colspan="7" class="empty">Nessuna timbratura in questo periodo.</td></tr>';
+}
+$('tBody').addEventListener('click', (e) => {
+  const ed = e.target.closest('[data-edit]'), dl = e.target.closest('[data-del]');
+  if (ed) punchForm(tRows.find(r => r.id == ed.dataset.edit));
+  if (dl) deletePunch(tRows.find(r => r.id == dl.dataset.del));
+});
+$('tAdd').addEventListener('click', () => punchForm(null));
+
+function punchForm(p) {
+  const active = employees.filter(e => e.active || (p && e.id === p.employee_id));
+  if (!active.length) return toast('Prima aggiungi almeno un dipendente.', true);
+  const d = p ? new Date(p.punched_at) : new Date();
+  const m = modal(`
+    <h3>${p ? 'Modifica timbratura' : 'Aggiungi timbratura'}</h3>
+    <p class="note">${p ? 'L\'orario originale resta nello storico modifiche.' : 'Usala per un\'entrata o un\'uscita dimenticata.'}</p>
+    <label class="f">Dipendente</label>
+    <select id="fEmp" ${p ? 'disabled' : ''}>${active.map(e => `<option value="${e.id}" ${p && p.employee_id === e.id ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select>
+    <label class="f">Tipo</label>
+    <select id="fKind">${Object.entries(KIND).map(([k, v]) => `<option value="${k}" ${p && p.kind === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+    <div class="row"><div><label class="f">Data</label><input type="date" id="fDate" value="${romeKey(d)}"></div>
+      <div><label class="f">Ora</label><input type="time" id="fTime" value="${romeHM(d)}"></div></div>
+    <label class="f">Motivo (obbligatorio)</label>
+    <input type="text" id="fNote" maxlength="300" placeholder="es. uscita dimenticata, segnalata dal dipendente" value="">
+    <div class="err" id="fErr"></div>
+    <div class="foot"><button class="btn" data-close>Annulla</button><button class="btn primary" id="fSave">Salva</button></div>`);
+  m.q('#fSave').addEventListener('click', async () => {
+    const [y, mo, da] = m.q('#fDate').value.split('-').map(Number);
+    const [hh, mi] = m.q('#fTime').value.split(':').map(Number);
+    if (!y || hh == null || isNaN(hh)) { m.q('#fErr').textContent = 'Inserisci data e ora.'; return; }
+    const at = romeToDate(y, mo, da, hh, mi).toISOString();
+    const note = m.q('#fNote').value.trim();
+    if (!note) { m.q('#fErr').textContent = ERR.motivo_obbligatorio; return; }
+    try {
+      if (p) await rpc('admin_update_punch', { p_id: p.id, p_kind: m.q('#fKind').value, p_at: at, p_note: note });
+      else await rpc('admin_add_punch', { p_employee: m.q('#fEmp').value, p_kind: m.q('#fKind').value, p_at: at, p_note: note });
+      m.close(); toast('Salvato.'); loadTimbrature();
+    } catch (e) { m.q('#fErr').textContent = errMsg(e); }
+  });
+}
+function deletePunch(p) {
+  const d = new Date(p.punched_at);
+  const m = modal(`<h3>Eliminare questa timbratura?</h3>
+    <p>${esc(empById[p.employee_id]?.name)} · ${KIND[p.kind]} del ${fDate.format(d)} alle ${fTime.format(d)}</p>
+    <label class="f">Motivo (obbligatorio)</label><input type="text" id="dNote" maxlength="300" placeholder="es. timbratura doppia">
+    <div class="err" id="dErr"></div>
+    <div class="foot"><button class="btn" data-close>Annulla</button><button class="btn danger" id="dOk">Elimina</button></div>`);
+  m.q('#dOk').addEventListener('click', async () => {
+    const note = m.q('#dNote').value.trim();
+    if (!note) { m.q('#dErr').textContent = ERR.motivo_obbligatorio; return; }
+    try { await rpc('admin_delete_punch', { p_id: p.id, p_note: note }); m.close(); toast('Timbratura eliminata.'); loadTimbrature(); }
+    catch (e) { m.q('#dErr').textContent = errMsg(e); }
+  });
+}
+
+// ---------- Dipendenti ----------
+let devices = [];
+async function loadDipendenti() {
+  await loadEmployees();
+  const { data, error } = await sb.from('devices').select('id,employee_id,label,created_at,last_seen_at,revoked_at').order('created_at', { ascending: false });
+  if (error) throw error;
+  devices = data;
+  const count = (id) => devices.filter(d => d.employee_id === id && !d.revoked_at).length;
+  $('dBody').innerHTML = employees.length ? employees.map(e => `<tr>
+    <td><strong>${esc(e.name)}</strong></td>
+    <td><span class="pill ${e.active ? 'on' : 'off'}">${e.active ? 'Attivo' : 'Disattivato'}</span></td>
+    <td class="num">${count(e.id)}</td>
+    <td><div class="acts">
+      <button class="btn small" data-act="rename" data-id="${e.id}">Rinomina</button>
+      <button class="btn small" data-act="pin" data-id="${e.id}" ${e.active ? '' : 'disabled'}>Nuovo PIN</button>
+      <button class="btn small" data-act="dev" data-id="${e.id}">Telefoni</button>
+      <button class="btn small" data-act="toggle" data-id="${e.id}">${e.active ? 'Disattiva' : 'Riattiva'}</button>
+    </div></td></tr>`).join('') : '<tr><td colspan="4" class="empty">Nessun dipendente. Clicca "+ Nuovo dipendente".</td></tr>';
+}
+const appUrl = () => new URL('index.html', location.href).href;
+function showPin(r, isNew) {
+  const text = `Ciao ${r.name}, ecco come timbrare:\n1. Apri sul telefono: ${appUrl()}\n2. Inserisci il tuo PIN: ${r.pin}\n3. Aggiungi l'app alla schermata Home.\nIl PIN è personale: non darlo a nessuno.`;
+  const m = modal(`<h3>${isNew ? 'Dipendente creato' : 'Nuovo PIN creato'}: ${esc(r.name)}</h3>
+    <div class="pinbox">${esc(r.pin)}</div>
+    <p class="note"><strong>Comunicalo ora al dipendente: per sicurezza non verrà più mostrato.</strong> Se lo perde, crea un nuovo PIN.${isNew ? '' : ' I telefoni collegati con il vecchio PIN sono stati scollegati.'}</p>
+    <label class="f">Messaggio pronto da inviare (WhatsApp, SMS…)</label>
+    <textarea class="copy-area" readonly>${esc(text)}</textarea>
+    <div class="foot"><button class="btn" id="cp">Copia messaggio</button><button class="btn primary" data-close>Fatto</button></div>`);
+  m.q('#cp').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(text); toast('Messaggio copiato.'); }
+    catch { m.q('textarea').select(); toast('Seleziona e copia il testo.'); }
+  });
+}
+$('dAdd').addEventListener('click', () => {
+  const m = modal(`<h3>Nuovo dipendente</h3>
+    <label class="f">Nome</label><input type="text" id="nName" maxlength="40" placeholder="es. Marco">
+    <p class="note">Il PIN di 6 cifre viene generato automaticamente.</p>
+    <div class="err" id="nErr"></div>
+    <div class="foot"><button class="btn" data-close>Annulla</button><button class="btn primary" id="nOk">Crea</button></div>`);
+  m.q('#nName').focus();
+  m.q('#nOk').addEventListener('click', async () => {
+    const name = m.q('#nName').value.trim();
+    if (!name) { m.q('#nErr').textContent = ERR.nome_mancante; return; }
+    if (employees.some(e => e.active && e.name.toLowerCase() === name.toLowerCase())) { m.q('#nErr').textContent = 'Esiste già un dipendente attivo con questo nome: aggiungi un\'iniziale o un numero.'; return; }
+    try { const r = await rpc('admin_create_employee', { p_name: name }); m.close(); showPin(r, true); loadDipendenti(); }
+    catch (e) { m.q('#nErr').textContent = errMsg(e); }
+  });
+});
+$('dBody').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('button[data-act]'); if (!b) return;
+  const e = empById[b.dataset.id];
+  if (b.dataset.act === 'rename') {
+    const m = modal(`<h3>Rinomina</h3><label class="f">Nome</label><input type="text" id="rn" maxlength="40" value="${esc(e.name)}">
+      <div class="err" id="rnErr"></div><div class="foot"><button class="btn" data-close>Annulla</button><button class="btn primary" id="rnOk">Salva</button></div>`);
+    m.q('#rnOk').addEventListener('click', async () => {
+      try { await rpc('admin_update_employee', { p_employee: e.id, p_name: m.q('#rn').value.trim(), p_active: e.active }); m.close(); toast('Salvato.'); loadDipendenti(); }
+      catch (err) { m.q('#rnErr').textContent = errMsg(err); }
+    });
+  }
+  if (b.dataset.act === 'pin') {
+    const m = modal(`<h3>Creare un nuovo PIN per ${esc(e.name)}?</h3><p>Il vecchio PIN smetterà di funzionare e i suoi telefoni verranno scollegati: dovrà inserire il nuovo PIN.</p>
+      <div class="err" id="pErr"></div><div class="foot"><button class="btn" data-close>Annulla</button><button class="btn primary" id="pOk">Crea nuovo PIN</button></div>`);
+    m.q('#pOk').addEventListener('click', async () => {
+      try { const r = await rpc('admin_reset_pin', { p_employee: e.id }); m.close(); showPin(r, false); loadDipendenti(); }
+      catch (err) { m.q('#pErr').textContent = errMsg(err); }
+    });
+  }
+  if (b.dataset.act === 'toggle') {
+    const m = modal(`<h3>${e.active ? 'Disattivare' : 'Riattivare'} ${esc(e.name)}?</h3>
+      <p>${e.active ? 'Non potrà più timbrare e i suoi telefoni verranno scollegati. Le sue timbrature restano nei report.' : 'Potrà di nuovo timbrare. Se non ricorda il PIN, creane uno nuovo.'}</p>
+      <div class="err" id="tErr"></div><div class="foot"><button class="btn" data-close>Annulla</button><button class="btn ${e.active ? 'danger' : 'primary'}" id="tOk">${e.active ? 'Disattiva' : 'Riattiva'}</button></div>`);
+    m.q('#tOk').addEventListener('click', async () => {
+      try { await rpc('admin_update_employee', { p_employee: e.id, p_name: e.name, p_active: !e.active }); m.close(); toast('Salvato.'); loadDipendenti(); }
+      catch (err) { m.q('#tErr').textContent = errMsg(err); }
+    });
+  }
+  if (b.dataset.act === 'dev') {
+    const list = devices.filter(d => d.employee_id === e.id);
+    const device = (ua) => /iPhone/i.test(ua) ? 'iPhone' : /iPad/i.test(ua) ? 'iPad' : /Android/i.test(ua) ? 'Android' : /Windows/i.test(ua) ? 'Computer Windows' : /Mac/i.test(ua) ? 'Mac' : 'Dispositivo';
+    const m = modal(`<h3>Telefoni di ${esc(e.name)}</h3>
+      ${list.length ? `<table><tbody>${list.map(d => `<tr><td><strong>${device(d.label || '')}</strong><div class="note">collegato il ${fDate.format(new Date(d.created_at))} · ultimo uso ${fDT.format(new Date(d.last_seen_at))}</div></td>
+        <td class="num">${d.revoked_at ? '<span class="note">scollegato</span>' : `<button class="btn small" data-rev="${d.id}">Scollega</button>`}</td></tr>`).join('')}</tbody></table>`
+        : '<p class="muted">Nessun telefono collegato.</p>'}
+      <p class="note">Scollega un telefono se è stato perso o cambiato: per timbrare servirà di nuovo il PIN.</p>
+      <div class="foot"><button class="btn primary" data-close>Chiudi</button></div>`);
+    m.el.addEventListener('click', async (x) => {
+      const r = x.target.closest('[data-rev]'); if (!r) return;
+      try { await rpc('admin_revoke_device', { p_device: r.dataset.rev }); m.close(); toast('Telefono scollegato.'); loadDipendenti(); }
+      catch (err) { toast(errMsg(err), true); }
+    });
+  }
+});
+
+// ---------- Report mensile ----------
+$('rMese').value = thisMonth();
+$('rMese').addEventListener('change', () => loadReport().catch(e => toast(errMsg(e), true)));
+
+// Ricostruisce turni e pause dalle timbrature di un dipendente (ordinate per ora)
+function buildSessions(punches) {
+  const sessions = [], orphans = [];
+  let cur = null;
+  const close = (endT, why) => { if (why) cur.anomalies.push(why); cur.end = endT; sessions.push(cur); cur = null; };
+  for (const p of punches) {
+    const t = new Date(p.punched_at).getTime();
+    if (p.kind === 'entrata') {
+      if (cur) close(null, 'uscita mancante');
+      cur = { start: t, end: null, workMs: 0, breakMs: 0, seg: t, brk: null, anomalies: [] };
+    } else if (!cur) {
+      orphans.push({ t, why: `${KIND[p.kind].toLowerCase()} senza entrata` });
+    } else if (p.kind === 'inizio_pausa') {
+      if (cur.seg == null) { cur.anomalies.push('pausa doppia'); continue; }
+      cur.workMs += t - cur.seg; cur.seg = null; cur.brk = t;
+    } else if (p.kind === 'fine_pausa') {
+      if (cur.brk == null) { cur.anomalies.push('fine pausa senza inizio'); continue; }
+      cur.breakMs += t - cur.brk; cur.brk = null; cur.seg = t;
+    } else if (p.kind === 'uscita') {
+      if (cur.seg != null) cur.workMs += t - cur.seg;
+      if (cur.brk != null) cur.anomalies.push('pausa non chiusa');
+      close(t, null);
+    }
+  }
+  if (cur) {
+    const open = Date.now() - cur.start < H16 && cur.start > Date.now() - H16;
+    if (open) { if (cur.seg != null) cur.workMs += Date.now() - cur.seg; cur.anomalies.push('turno in corso'); }
+    else cur.anomalies.push('uscita mancante');
+    sessions.push(cur);
+  }
+  for (const s of sessions) if (s.end && s.end - s.start > H16) s.anomalies.push('turno oltre 16 ore');
+  return { sessions, orphans };
+}
+
+async function computeReport(ym) {
+  const { start, end } = monthRange(ym);
+  const from = new Date(start.getTime() - H16), to = new Date(end.getTime() + H16);
+  const rows = await fetchAll(() => sb.from('punches').select('*').is('deleted_at', null)
+    .gte('punched_at', from.toISOString()).lt('punched_at', to.toISOString()).order('punched_at').order('id'));
+  const inMonth = (t) => t >= start.getTime() && t < end.getTime();
+  rows.sort((a, b) => new Date(a.punched_at) - new Date(b.punched_at) || a.id - b.id);
+  const byEmp = {}; for (const r of rows) (byEmp[r.employee_id] ||= []).push(r);
+  const ids = new Set([...employees.filter(e => e.active).map(e => e.id), ...rows.filter(r => inMonth(new Date(r.punched_at).getTime())).map(r => r.employee_id)]);
+  const summary = [], daily = [];
+  for (const id of ids) {
+    const name = empById[id]?.name || '?';
+    const { sessions, orphans } = buildSessions(byEmp[id] || []);
+    const days = {};
+    const day = (k) => (days[k] ||= { first: null, last: null, workMs: 0, breakMs: 0, anomalies: [] });
+    for (const s of sessions.filter(s => inMonth(s.start))) {
+      const d = day(romeKey(new Date(s.start)));
+      d.first = d.first == null ? s.start : Math.min(d.first, s.start);
+      if (s.end) d.last = d.last == null ? s.end : Math.max(d.last, s.end);
+      d.workMs += s.workMs; d.breakMs += s.breakMs; d.anomalies.push(...s.anomalies);
+    }
+    for (const o of orphans.filter(o => inMonth(o.t))) day(romeKey(new Date(o.t))).anomalies.push(o.why);
+    const keys = Object.keys(days).sort();
+    let work = 0, brk = 0, worked = 0, warn = 0;
+    for (const k of keys) {
+      const d = days[k]; work += d.workMs; brk += d.breakMs;
+      if (d.workMs > 0) worked++; if (d.anomalies.some(x => x !== 'turno in corso')) warn++;
+      const [y, m, dd] = k.split('-').map(Number);
+      daily.push({ name, date: `${String(dd).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`, sortKey: k,
+        weekday: fDay.format(romeToDate(y, m, dd, 12)), first: d.first ? fTime.format(new Date(d.first)) : '',
+        last: d.last ? fTime.format(new Date(d.last)) : '', breakMin: d.breakMs / 60000, workMin: d.workMs / 60000,
+        anomalies: [...new Set(d.anomalies)].join(', ') });
+    }
+    summary.push({ name, worked, workMin: work / 60000, breakMin: brk / 60000, warn });
+  }
+  summary.sort((a, b) => a.name.localeCompare(b.name));
+  daily.sort((a, b) => a.name.localeCompare(b.name) || a.sortKey.localeCompare(b.sortKey));
+  const punches = rows.filter(r => inMonth(new Date(r.punched_at).getTime()));
+  return { summary, daily, punches };
+}
+
+async function loadReport() {
+  if (!$('rMese').value) $('rMese').value = thisMonth();
+  $('rBody').innerHTML = '<tr><td colspan="5" class="empty">Calcolo in corso…</td></tr>';
+  const { summary } = await computeReport($('rMese').value);
+  $('rBody').innerHTML = summary.length ? summary.map(s => `<tr><td><strong>${esc(s.name)}</strong></td>
+    <td class="num">${s.worked}</td><td class="num"><strong>${hm(s.workMin)}</strong></td><td class="num">${hm(s.breakMin)}</td>
+    <td class="num">${s.warn ? `<span class="pill warn">${s.warn}</span>` : '0'}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="empty">Nessun dato per questo mese.</td></tr>';
+}
+
+$('rDown').addEventListener('click', async () => {
+  const ym = $('rMese').value || thisMonth();
+  const btn = $('rDown'); btn.disabled = true; btn.textContent = 'Preparo il file…';
+  try {
+    const { summary, daily, punches } = await computeReport(ym);
+    const wb = XLSX.utils.book_new();
+    const dec = (min) => Math.round(min / 60 * 100) / 100;
+    const s1 = XLSX.utils.json_to_sheet(summary.map(s => ({
+      'Dipendente': s.name, 'Giorni lavorati': s.worked, 'Ore lavorate (h:mm)': hm(s.workMin), 'Ore lavorate (decimali)': dec(s.workMin),
+      'Pause totali (h:mm)': hm(s.breakMin), 'Giorni da controllare': s.warn })));
+    s1['!cols'] = [{ wch: 22 }, { wch: 15 }, { wch: 19 }, { wch: 22 }, { wch: 19 }, { wch: 21 }];
+    XLSX.utils.book_append_sheet(wb, s1, 'Riepilogo');
+    const s2 = XLSX.utils.json_to_sheet(daily.map(d => ({
+      'Dipendente': d.name, 'Data': d.date, 'Giorno': d.weekday, 'Prima entrata': d.first, 'Ultima uscita': d.last,
+      'Pausa (h:mm)': hm(d.breakMin), 'Ore lavorate (h:mm)': hm(d.workMin), 'Ore (decimali)': dec(d.workMin), 'Da controllare': d.anomalies })));
+    s2['!cols'] = [{ wch: 20 }, { wch: 12 }, { wch: 8 }, { wch: 13 }, { wch: 13 }, { wch: 12 }, { wch: 19 }, { wch: 14 }, { wch: 34 }];
+    XLSX.utils.book_append_sheet(wb, s2, 'Dettaglio giornaliero');
+    const s3 = XLSX.utils.json_to_sheet(punches.map(p => {
+      const d = new Date(p.punched_at);
+      return { 'Dipendente': empById[p.employee_id]?.name || '?', 'Data': fDate.format(d), 'Ora': fTime.format(d), 'Tipo': KIND[p.kind],
+        'Posizione': p.location_status === 'ok' ? `https://www.google.com/maps?q=${p.lat},${p.lng}` : { negata: 'permesso negato', non_disponibile: 'non rilevata', disattivata: '' }[p.location_status],
+        'Precisione (m)': p.accuracy_m != null ? Math.round(p.accuracy_m) : '', 'Origine': p.source === 'admin' ? 'correzione amministratore' : 'app', 'Nota': p.note || '' };
+    }));
+    s3['!cols'] = [{ wch: 20 }, { wch: 12 }, { wch: 7 }, { wch: 13 }, { wch: 46 }, { wch: 14 }, { wch: 24 }, { wch: 36 }];
+    XLSX.utils.book_append_sheet(wb, s3, 'Timbrature');
+    XLSX.writeFile(wb, `Presenze ${ym}.xlsx`);
+  } catch (e) { toast(errMsg(e), true); }
+  finally { btn.disabled = false; btn.textContent = 'Scarica Excel'; }
+});
+
+// ---------- Storico ----------
+const ACTION = { aggiunta: 'Timbratura aggiunta', modifica: 'Timbratura modificata', eliminazione: 'Timbratura eliminata', nuovo_dipendente: 'Nuovo dipendente',
+  nuovo_pin: 'Nuovo PIN', modifica_dipendente: 'Dipendente modificato', dispositivo_disattivato: 'Telefono scollegato', posizione: 'Impostazione posizione', codice_backup: 'Nuovo codice backup' };
+function auditDetail(a) {
+  const o = a.old_data || {}, n = a.new_data || {};
+  const pt = (x) => x && x.punched_at ? `${KIND[x.kind] || ''} ${fDT.format(new Date(x.punched_at))}` : '';
+  const who = empById[n.employee_id || o.employee_id || n.id]?.name || n.name || '';
+  switch (a.action) {
+    case 'aggiunta': return `${esc(who)}: ${pt(n)} — ${esc(n.note)}`;
+    case 'modifica': return `${esc(who)}: ${pt(o)} → ${pt(n)} — ${esc(n.note)}`;
+    case 'eliminazione': return `${esc(who)}: ${pt(o)} — ${esc(n.motivo)}`;
+    case 'modifica_dipendente': return `${esc(o.name)} → ${esc(n.name)} (${n.active ? 'attivo' : 'disattivato'})`;
+    case 'posizione': return n.attiva ? 'attivata' : 'disattivata';
+    case 'dispositivo_disattivato': return '';
+    default: return esc(who);
+  }
+}
+async function loadStorico() {
+  const { data, error } = await sb.from('punch_audit').select('*').order('at', { ascending: false }).limit(300);
+  if (error) throw error;
+  $('sBody').innerHTML = data.length ? data.map(a => `<tr><td>${fDT.format(new Date(a.at))}</td><td>${esc(a.admin_email)}</td>
+    <td>${ACTION[a.action] || esc(a.action)}</td><td>${auditDetail(a)}</td></tr>`).join('')
+    : '<tr><td colspan="4" class="empty">Nessuna modifica.</td></tr>';
+}
+
+// ---------- Impostazioni ----------
+const BACKUP_REPO = CFG.backupRepo || 'jellyfishtechnology/presenze-backup';
+$('bkBtn').addEventListener('click', () => {
+  const m = modal(`<h3>Crea il codice per i backup</h3>
+    <p>Il codice viene mostrato una sola volta. Se ne crei uno nuovo, il precedente smette di funzionare e va aggiornato anche su GitHub.</p>
+    <div class="err" id="bkErr"></div>
+    <div class="foot"><button class="btn" data-close>Annulla</button><button class="btn primary" id="bkGo">Crea codice</button></div>`);
+  m.q('#bkGo').addEventListener('click', async () => {
+    try {
+      const code = await rpc('admin_create_backup_token');
+      m.close();
+      const url = `https://github.com/${BACKUP_REPO}/settings/secrets/actions/new`;
+      const m2 = modal(`<h3>Codice per i backup</h3>
+        <textarea class="copy-area" readonly style="min-height:70px;font-family:monospace">${esc(code)}</textarea>
+        <div class="foot" style="margin-top:8px;justify-content:flex-start"><button class="btn" id="bkCopy">Copia codice</button></div>
+        <ol style="padding-left:20px;line-height:1.6">
+          <li>Clicca <strong>Copia codice</strong> qui sopra.</li>
+          <li>Apri <a href="${url}" target="_blank" rel="noopener">questa pagina di GitHub</a>.</li>
+          <li>In <strong>Name</strong> scrivi: <code>BACKUP_TOKEN</code></li>
+          <li>In <strong>Secret</strong> incolla il codice, poi clicca <strong>Add secret</strong>.</li>
+        </ol>
+        <p class="note">Dopo, puoi chiudere questa finestra: il codice non serve altrove e non verrà più mostrato.</p>
+        <div class="foot"><button class="btn primary" data-close>Fatto</button></div>`);
+      m2.q('#bkCopy').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(code); toast('Codice copiato.'); } catch { m2.q('textarea').select(); }
+      });
+      loadImpostazioni();
+    } catch (e) { m.q('#bkErr').textContent = errMsg(e); }
+  });
+});
+
+async function loadImpostazioni() {
+  rpc('admin_backup_configured').then(ok => {
+    $('bkState').innerHTML = ok ? '<span class="pill on">configurati</span>' : '<span class="pill warn">da configurare</span>';
+    $('bkBtn').textContent = ok ? 'Crea un nuovo codice' : 'Crea codice per i backup';
+  }).catch(() => {});
+  const { data, error } = await sb.from('settings').select('*').eq('id', 1).single();
+  if (error) throw error;
+  $('geoSwitch').checked = data.geolocation_enabled;
+  $('appUrl').value = appUrl();
+}
+$('geoSwitch').addEventListener('change', async (e) => {
+  try { await rpc('admin_set_geolocation', { p_enabled: e.target.checked }); toast(e.target.checked ? 'Posizione attivata.' : 'Posizione disattivata.'); }
+  catch (err) { e.target.checked = !e.target.checked; toast(errMsg(err), true); }
+});
+$('copyUrl').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('appUrl').value); toast('Indirizzo copiato.'); } catch { $('appUrl').select(); }
+});
+
+boot().catch(e => { toast(errMsg(e), true); showView('loginView'); });
+</script>
+</body>
+</html>
