@@ -366,7 +366,7 @@ async function fetchAll(build) {
 }
 function mapLink(p) {
   if (p.location_status === 'ok' && p.lat != null)
-    return `<a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener">📍 mappa</a>${p.accuracy_m != null ? ` <span class="note">±${Math.round(p.accuracy_m)} m</span>` : ''}`;
+    return `<a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener">📍 mappa</a>${p.accuracy_m != null ? (p.accuracy_m > 100 ? ` <span class="pill warn" title="Posizione approssimata: il GPS del telefono non era preciso">±${Math.round(p.accuracy_m)} m</span>` : ` <span class="note">±${Math.round(p.accuracy_m)} m</span>`) : ''}`;
   return { negata: '<span class="pill warn">permesso negato</span>', non_disponibile: '<span class="pill warn">non rilevata</span>', disattivata: '<span class="note">—</span>' }[p.location_status] || '';
 }
 

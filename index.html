@@ -437,13 +437,24 @@
   }
   function tick() { const n = new Date(); $('time').textContent = fTime.format(n); $('date').textContent = fDate.format(n); }
 
-  function getPosition() {
+  // Il primo dato del telefono è spesso approssimato (Wi-Fi o celle, ±200 m).
+  // Ascoltiamo il GPS per qualche secondo e teniamo la lettura più precisa.
+  const GOOD_M = 25, MAX_WAIT = 15000;
+  function getPosition(onProgress) {
     return new Promise((resolve) => {
       if (!('geolocation' in navigator)) return resolve({ status: 'non_disponibile' });
-      navigator.geolocation.getCurrentPosition(
-        (p) => resolve({ status: 'ok', lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }),
-        (err) => resolve({ status: err && err.code === 1 ? 'negata' : 'non_disponibile' }),
-        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+      let best = null, id = null, done = false;
+      const finish = (res) => { if (done) return; done = true; if (id != null) navigator.geolocation.clearWatch(id); clearTimeout(timer); resolve(res); };
+      const fromBest = () => best ? { status: 'ok', lat: best.latitude, lng: best.longitude, acc: best.accuracy } : null;
+      const timer = setTimeout(() => finish(fromBest() || { status: 'non_disponibile' }), MAX_WAIT);
+      id = navigator.geolocation.watchPosition(
+        (p) => {
+          if (!best || p.coords.accuracy < best.accuracy) best = p.coords;
+          if (onProgress) onProgress(Math.round(best.accuracy));
+          if (best.accuracy <= GOOD_M) finish(fromBest());
+        },
+        (err) => { if (err && err.code === 1) finish({ status: 'negata' }); else if (!best && err && err.code !== 3) finish({ status: 'non_disponibile' }); },
+        { enableHighAccuracy: true, timeout: MAX_WAIT, maximumAge: 0 });
     });
   }
 
@@ -506,8 +517,8 @@
       if (status.geolocation_enabled) {
         // senza posizione non si timbra: si chiede di attivarla e si può riprovare
         for (;;) {
-          overlay('busy', spinner('Rilevo la posizione…'));
-          pos = await getPosition();
+          overlay('busy', spinner('Rilevo la posizione…<br><small id="accLine" style="opacity:.7">Esci all\'aperto o vicino a una finestra se ci mette troppo</small>'));
+          pos = await getPosition((m) => { const l = document.getElementById('accLine'); if (l) l.textContent = `Precisione attuale: ${m} m. Miglioro…`; });
           if (pos.status === 'ok') break;
           overlay(null);
           if (!(await geoHelp(pos.status))) { checkGeoPermission(); return; }
