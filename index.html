@@ -240,7 +240,7 @@
       <ul class="events" id="events"></ul>
     </div>
     <button class="history-btn" id="histBtn" type="button"><span>Le mie timbrature</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
-    <div class="foot"><button class="link" id="logoutBtn" type="button">Non sei tu? Scollega questo telefono</button></div>
+    <div class="foot"><button class="link" id="logoutBtn" type="button">Esci dall'account</button></div>
   </section>
 
   <section id="histView" class="hist hidden">
@@ -626,8 +626,8 @@
   $('second').addEventListener('click', (e) => punch(e.currentTarget.dataset.kind, e.currentTarget));
 
   $('logoutBtn').addEventListener('click', () => {
-    const o = overlay('ask', `<div class="card"><p>Scollegare questo telefono? Per timbrare di nuovo servirà il PIN.</p>
-      <div class="row"><button id="noBtn">Annulla</button><button class="primary" id="yesBtn">Scollega</button></div></div>`);
+    const o = overlay('ask', `<div class="card"><p>Vuoi uscire dall'account? Per timbrare di nuovo servirà il PIN.</p>
+      <div class="row"><button id="noBtn">Annulla</button><button class="primary" id="yesBtn">Esci</button></div></div>`);
     o.querySelector('#noBtn').onclick = () => overlay(null);
     o.querySelector('#yesBtn').onclick = async () => { try { await rpc('employee_logout', { p_token: token }); } catch (e) {} overlay(null); goPin(); };
   });
