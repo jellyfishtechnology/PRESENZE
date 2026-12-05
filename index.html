@@ -632,7 +632,18 @@
     o.querySelector('#yesBtn').onclick = async () => { try { await rpc('employee_logout', { p_token: token }); } catch (e) {} overlay(null); goPin(); };
   });
 
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && token) refresh(); });
+  // Aggiornamento automatico: se è uscita una versione nuova dell'app, si ricarica da sola
+  // (solo quando non si sta timbrando).
+  const APP_VERSION = '2026-12-05.1';
+  async function checkUpdate() {
+    try {
+      const html = await (await fetch('index.html?v=' + Date.now(), { cache: 'no-store' })).text();
+      const m = html.match(/const APP_VERSION = '([^']+)'/);
+      if (m && m[1] !== APP_VERSION && !busy && $('overlay').classList.contains('hidden')) location.reload();
+    } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkUpdate(); if (token) refresh(); } });
+  setInterval(checkUpdate, 5 * 60 * 1000);
   setInterval(() => { tick(); if (status && !busy) drawDay(); }, 10000);
   setInterval(() => { if (token && !document.hidden && !busy) refresh(); }, 60000);
 

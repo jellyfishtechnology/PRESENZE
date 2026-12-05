@@ -26,3 +26,4 @@ Il titolare non programma: ogni modifica la fai tu, senza chiedergli copia-incol
 ## Verifica dopo le modifiche
 - Prima di applicare SQL, provalo in locale (PGlite con pgcrypto, stub di `auth.uid()`/`auth.jwt()` e ruoli anon/authenticated).
 - Dopo una migrazione: `get_advisors` security; gli avvisi su funzioni SECURITY DEFINER `employee_*`, `admin_*`, `backup_export` sono voluti.
+- `index.html` contiene `APP_VERSION`: aumentalo a ogni modifica dell'app dipendenti, così i telefoni si aggiornano da soli.
